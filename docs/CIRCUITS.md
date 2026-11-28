@@ -1,6 +1,6 @@
 # The circuits
 
-There are seven circuits. The car runs on the lane named inner, and the length given is that of one lap. On Infinite Loop, each lane alternates between the inside and outside of the two lobes. Each picture shows the car in a slide, with its tire marks behind it.
+There are eight circuits. The car runs on the lane named inner, and the length given is that of one lap. On Infinite Loop, each lane alternates between the inside and outside of the two lobes. Each picture shows the car in a slide, with its tire marks behind it.
 
 ## Oval
 
@@ -43,5 +43,11 @@ A rounded L driven clockwise, with a wide first curve, five right turns of diffe
 [![The horizontal figure eight seen from above, with the yellow car sliding around the right lobe and its tire marks behind it](circuit-infinite-loop.png)](https://isghe.github.io/openslotcars/?circuit=infinite-loop)
 
 A horizontal eight with two round lobes joined by diagonals crossing at ground level. The right lobe runs clockwise and the left counterclockwise; both lanes have the same length. A lap is 8.05 m long.
+
+## Labyrinth
+
+[Drive Labyrinth](https://isghe.github.io/openslotcars/?circuit=serpentine)
+
+A compact, asymmetric clockwise circuit with diagonals at 30 and 45 degrees, hairpins, and fifteen bends of different angles and radii, all with a center radius of at least 0.20 m. An extra infield detour fills the space between the finish straight and the diagonal without increasing the footprint. A lap is 8.30 m long.
 
 [Back to the README](../README.md)

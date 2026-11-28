@@ -59,6 +59,7 @@ test('the menu offers every circuit, in order, with its name', () => {
       ['teardrop', 'Teardrop'],
       ['club', 'Club'],
       ['infinite-loop', 'Infinite Loop'],
+      ['serpentine', 'Labyrinth'],
     ],
   );
 });
