@@ -9,6 +9,7 @@
 import { buildCircuit } from './core/circuits.js';
 import { loadCircuits } from './data/loadCircuits.js';
 import { createTimingStorage } from './data/timingStorage.js';
+import { createTraceStorage } from './data/traceStorage.js';
 import { createControls } from './core/controls.js';
 import { createLapRecorder } from './core/lapTrace.js';
 import { createGame } from './core/game.js';
@@ -70,10 +71,11 @@ async function start() {
   let renderer;
   let timingStorage;
   let lapRecorder;
+  let traceStorage;
   let activeCircuit;
   const timingArchives = new Map();
-  // Traces of this visit, for each circuit.
-  const lapRecorders = new Map();
+  // Recorder of the lap traces and archive of the fastest ones, for each circuit.
+  const telemetry = new Map();
 
   /** Builds the circuit, the car on it and the drawing, and shows its name. */
   function startCircuit(definition) {
@@ -82,18 +84,21 @@ async function start() {
     document.getElementById('lateral-grip').textContent = String(context.params.maxLateralAcceleration);
     activeCircuit = definition;
     if (!timingArchives.has(definition.id)) {
-      timingArchives.set(definition.id, createTimingStorage({
+      const archive = {
         getStorage: () => window.localStorage,
         circuitId: definition.id,
         signature: JSON.stringify({ definition, params: context.params,
           dt: context.dt, tailSlide: context.tailSlide, recoverySteps: context.recoverySteps }),
-      }));
+      };
+      timingArchives.set(definition.id, createTimingStorage(archive));
+      const traces = createTraceStorage(archive);
+      telemetry.set(definition.id, {
+        storage: traces,
+        recorder: createLapRecorder({ laneLength: context.laneLength, dt: context.dt, best: traces.load() }),
+      });
     }
     timingStorage = timingArchives.get(definition.id);
-    if (!lapRecorders.has(definition.id)) {
-      lapRecorders.set(definition.id, createLapRecorder({ laneLength: context.laneLength, dt: context.dt }));
-    }
-    lapRecorder = lapRecorders.get(definition.id);
+    ({ recorder: lapRecorder, storage: traceStorage } = telemetry.get(definition.id));
     lapRecorder.discard();
     game = createGame({ context, controls, initialTimer: timingStorage.load() });
     renderer = createRenderer(canvas, circuit, context, displayOptions);
@@ -116,11 +121,12 @@ async function start() {
     if (event.detail !== 0) resetTimesButton.blur();
     const lapCount = game.world.timer.laps.length;
     const lapLabel = lapCount === 1 ? 'lap' : 'laps';
-    if (!window.confirm(`Reset all saved lap and sector times for ${activeCircuit.name}? ${lapCount} ${lapLabel} will be deleted. This cannot be undone.`)) return;
-    if (!timingStorage.clear()) {
+    if (!window.confirm(`Reset all saved lap and sector times and lap telemetry for ${activeCircuit.name}? ${lapCount} ${lapLabel} will be deleted. This cannot be undone.`)) return;
+    if (!timingStorage.clear() || !traceStorage.clear()) {
       document.getElementById('announcer').textContent = 'Unable to reset saved times. Please check browser storage permissions.';
       return;
     }
+    lapRecorder.clear();
     startCircuit(activeCircuit);
     controls.resetThrottle();
     controls.setPaused(false);
@@ -186,6 +192,7 @@ async function start() {
     lapRecorder.record({ ...result, recordedAt: Date.now() });
     const simulated = performance.now();
     timingStorage.save(result.world.timer);
+    traceStorage.save(lapRecorder.lists.best);
     const saved = performance.now();
     if (result.restarted) hud.restart(result.world);
     syncButtons();

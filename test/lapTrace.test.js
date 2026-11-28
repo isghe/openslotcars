@@ -43,7 +43,7 @@ test('a closed lap yields a trace with one sample per step and the interpolated 
   const lap = steps.at(-1).timer.laps[0];
   assert.equal(trace.number, 1);
   assert.equal(trace.time, lap.time);
-  assert.equal(trace.sectors, lap.sectors);
+  assert.deepEqual(trace.sectors, lap.sectors.map((sector) => sector.time));
   assert.equal(trace.recordedAt, 1234);
   assert.equal(trace.dt, DT);
   // Step 1 ends 0.25 s after the crossing; step 5 belongs to the next lap.
@@ -153,6 +153,21 @@ test('adding a trace leaves the previous lists untouched', () => {
   const empty = createTraceLists();
   addTrace(empty, traceOf(1, 1));
   assert.deepEqual(empty, { best: [], recent: [] });
+});
+
+test('a recorder starts from the best traces given, and clear empties both lists', () => {
+  const saved = [traceOf(9, 0.5)];
+  const recorder = createLapRecorder({ laneLength: L, dt: DT, best: saved });
+  assert.equal(recorder.lists.best, saved);
+  assert.deepEqual(recorder.lists.recent, []);
+  const steps = drive(ONE_LAP);
+  recorder.record(frameOf(steps));
+  assert.deepEqual(recorder.lists.best.map((trace) => trace.number), [9, 1]);
+
+  recorder.record(frameOf(steps.slice(0, 2), { restarted: true }));
+  recorder.clear();
+  assert.deepEqual(recorder.lists, createTraceLists());
+  assert.deepEqual(recorder.record(frameOf(steps.slice(2))), [], 'clear also drops the running lap');
 });
 
 test('laps of the simulation are recorded with samples that span them', () => {

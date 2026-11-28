@@ -9,9 +9,10 @@
  * is not affected.
  *
  * A trace is `{number, time, sectors, recordedAt, dt, offset, distance, speed,
- * throttle}`. `number`, `time` and `sectors` are those of the lap of the
- * timer. `recordedAt` is the date given by the caller for the
- * frame that closed the lap, in whole seconds since the Unix epoch.
+ * throttle}`. `number` and `time` are those of the lap of the timer, and
+ * `sectors` are the durations of its four sectors. `recordedAt` is the date given
+ * by the caller for the frame that closed the lap, in whole seconds since the
+ * Unix epoch.
  * The three arrays hold integers, one per step: the distance from the finish
  * line along the lane (mm), the speed (mm/s) and the throttle given to the step
  * (hundredths). Sample `i` is at `offset + i * dt` seconds from the start of
@@ -49,10 +50,11 @@ export function addTrace(lists, trace) {
 /**
  * Creates the recorder of the laps driven on one lane. A lap is recorded only
  * if the recorder has seen it from its start.
- * @param {{laneLength: number, dt: number}} options
+ * @param {{laneLength: number, dt: number, best?: object[]}} options `best`
+ *   holds the fastest traces saved earlier, fastest first.
  */
-export function createLapRecorder({ laneLength, dt }) {
-  let lists = createTraceLists();
+export function createLapRecorder({ laneLength, dt, best = [] }) {
+  let lists = { ...createTraceLists(), best };
   // The lap being driven: `kept` is false once it can no longer have a trace.
   let running = null;
 
@@ -93,7 +95,7 @@ export function createLapRecorder({ laneLength, dt }) {
             const trace = {
               number: lap.number,
               time: lap.time,
-              sectors: lap.sectors,
+              sectors: lap.sectors.map((sector) => sector.time),
               recordedAt: Math.floor(recordedAt / 1000),
               dt,
               offset: running.offset,
@@ -122,6 +124,12 @@ export function createLapRecorder({ laneLength, dt }) {
     /** Drops the running lap, for example when a new race starts. */
     discard() {
       running = null;
+    },
+
+    /** Drops the running lap and every trace. */
+    clear() {
+      running = null;
+      lists = createTraceLists();
     },
 
     /** Current lists of traces. */
