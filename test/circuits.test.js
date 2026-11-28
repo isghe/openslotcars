@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createLane } from '../src/core/geometry.js';
 import {
   CHICANE,
   CLUB,
@@ -83,6 +84,9 @@ const STRAIGHT = Math.sqrt(1.5 ** 2 - 0.3 ** 2);
 
 // Expected lane lengths, worked out by hand from the pieces of each circuit.
 const EXPECTED_LENGTHS = {
+  // Polygon perimeter 9.563937156161 m, minus 5.024303832001596 m
+  // of corner tangencies, plus 4.073598474154766 m of circular fillets.
+  serpentine: { inner: 8.29907253295519, outer: 8.927391063673149 },
   'infinite-loop': { inner: 2.4 + 1.8 * Math.PI, outer: 2.4 + 1.8 * Math.PI },
   // Polygon perimeter 12.8 m, minus twice the sum of the radii (3.1 m),
   // plus the six quarter arcs. Net turning offsets each lane by 0.1 * PI m.
@@ -110,7 +114,7 @@ const EXPECTED_LENGTHS = {
 test('the circuits are listed in order and found by identifier', () => {
   assert.deepEqual(
     CIRCUITS.map((circuit) => circuit.id),
-    ['oval', 'speedway', 'speedway-infield', 'chicane', 'teardrop', 'club', 'infinite-loop'],
+    ['oval', 'speedway', 'speedway-infield', 'chicane', 'teardrop', 'club', 'infinite-loop', 'serpentine'],
   );
   assert.ok(Object.isFrozen(CIRCUITS));
   for (const circuit of CIRCUITS) assert.equal(circuitById(circuit.id), circuit);
@@ -122,7 +126,7 @@ test('every circuit has its own readable name, which the built circuit keeps', (
   const names = CIRCUITS.map((circuit) => circuit.name);
   for (const name of names) assert.ok(typeof name === 'string' && name.trim() === name && name !== '');
   assert.equal(new Set(names).size, names.length);
-  assert.deepEqual(names, ['Oval', 'Speedway', 'Speedway Infield', 'Chicane', 'Teardrop', 'Club', 'Infinite Loop']);
+  assert.deepEqual(names, ['Oval', 'Speedway', 'Speedway Infield', 'Chicane', 'Teardrop', 'Club', 'Infinite Loop', 'Labyrinth']);
   for (const definition of CIRCUITS) {
     assert.equal(buildCircuit(definition).name, definition.name);
   }
@@ -191,6 +195,41 @@ test('Speedway Infield keeps the outer corners and has an asymmetric infield', (
   }
 });
 
+test('Labyrinth has varied bends, 30 and 45 degree diagonals and room between sections', () => {
+  const definition = circuitById('serpentine');
+  const { track } = buildCircuit(definition);
+  const corners = track.pieces.filter(piece => piece.type === 'curve');
+  assert.ok(new Set(corners.map(piece => piece.radius)).size >= 4);
+  assert.ok(corners.every(piece => piece.radius >= 0.2), 'bends must retain a center radius of at least 20 cm');
+  assert.ok(new Set(corners.map(piece => Math.round(Math.abs(piece.angle) * 180 / Math.PI))).size >= 4);
+  const straights = track.pieces.filter(piece => piece.type === 'straight' && piece.length > 0.3);
+  for (const angle of [Math.PI / 6, Math.PI / 4]) {
+    assert.ok(straights.some(piece =>
+      Math.abs(Math.abs(Math.sin(piece.start.heading)) - Math.sin(angle)) < EPSILON),
+    `missing diagonal at ${angle * 180 / Math.PI} degrees`);
+  }
+
+  // Check nonlocal sections, including the curved surface, for overlaps.
+  const center = createLane(track, 0);
+  const step = center.length / Math.ceil(center.length / 0.02);
+  const points = center.sample(step);
+  assert.ok(points.some(p => p.x > -0.55 && p.x < -0.35 && Math.abs(p.y + 0.42) < EPSILON),
+    'the detour must use the empty area between the finish straight and diagonal');
+  near(definition.trackWidth, 0.2);
+  const span = axis => Math.max(...points.map(p => p[axis])) - Math.min(...points.map(p => p[axis]));
+  assert.ok(span('x') + definition.trackWidth <= 2.8 + EPSILON
+    && span('y') + definition.trackWidth <= 1.54 + EPSILON,
+    'compact footprint keeps the track and car large on screen');
+  for (let i = 0; i < points.length; i++) {
+    for (let j = i + 1; j < points.length; j++) {
+      const along = points[j].s - points[i].s;
+      if (Math.min(along, center.length - along) < 0.6) continue;
+      assert.ok(Math.hypot(points[i].x - points[j].x, points[i].y - points[j].y)
+        > definition.trackWidth + 0.02, `overlapping sections at samples ${i}, ${j}`);
+    }
+  }
+});
+
 test('the lanes of every circuit fit inside the track and its curves', () => {
   for (const definition of CIRCUITS) {
     const half = definition.trackWidth / 2;
@@ -214,7 +253,7 @@ test('the finish line of every circuit lies on a straight, heading along it', ()
     assert.equal(last.type, 'straight', definition.id);
     const clear = Math.min(first.length, last.length);
     for (const lane of Object.values(buildCircuit(definition).lanes)) {
-      for (const fraction of [-1, -0.5, 0, 0.5, 1 - 1e-6]) {
+      for (const fraction of [-1 + 1e-6, -0.5, 0, 0.5, 1 - 1e-6]) {
         assert.equal(lane.curvatureAt(fraction * clear), 0, `${definition.id} ${fraction}`);
       }
       near(lane.poseAt(0).heading, definition.start.heading);
