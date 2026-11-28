@@ -3,11 +3,14 @@
  *
  * The recorder receives the worlds of the simulation steps and collects one
  * sample per step of the running lap. When the lap closes it makes a trace of
- * it and updates two lists: the fastest valid laps and the latest laps.
+ * it and updates two lists: the fastest laps and the latest laps.
  *
- * A trace is `{number, time, valid, sectors, exits, recordedAt, dt, offset,
- * distance, speed, throttle}`. The first five fields but `recordedAt` are those
- * of the lap of the timer. `recordedAt` is the date given by the caller for the
+ * A lap in which the car left the track or stopped has no trace. The lap timer
+ * is not affected.
+ *
+ * A trace is `{number, time, sectors, recordedAt, dt, offset, distance, speed,
+ * throttle}`. `number`, `time` and `sectors` are those of the lap of the
+ * timer. `recordedAt` is the date given by the caller for the
  * frame that closed the lap, in whole seconds since the Unix epoch.
  * The three arrays hold integers, one per step: the distance from the finish
  * line along the lane (mm), the speed (mm/s) and the throttle given to the step
@@ -15,10 +18,6 @@
  * the lap, where `offset` is the time from the interpolated crossing of the
  * line to the end of the first step. The ends of the lap are not sampled: they
  * are on the line, at time zero and at the lap time.
- *
- * While the car is off the track the distance stays that of the exit point,
- * the speed is that of the sliding car and the throttle is the one given,
- * which the simulation ignores.
  *
  * This module is pure logic: no DOM, no clock, no randomness.
  */
@@ -32,20 +31,17 @@ export function createTraceLists() {
 }
 
 /**
- * Adds a closed lap to the lists. An invalid lap does not enter `best`, and on
- * equal times the older lap comes first. `best` is the same array as before
- * when it does not change.
+ * Adds a trace to the lists. On equal times the older lap comes first in
+ * `best`, which is the same array as before when it does not change.
  * @returns {{best: object[], recent: object[]}} New lists.
  */
 export function addTrace(lists, trace) {
   const recent = [trace, ...lists.recent].slice(0, TRACE_LIMIT);
   let { best } = lists;
-  if (trace.valid) {
-    const slower = best.findIndex((other) => other.time > trace.time);
-    const at = slower === -1 ? best.length : slower;
-    if (at < TRACE_LIMIT) {
-      best = [...best.slice(0, at), trace, ...best.slice(at)].slice(0, TRACE_LIMIT);
-    }
+  const slower = best.findIndex((other) => other.time > trace.time);
+  const at = slower === -1 ? best.length : slower;
+  if (at < TRACE_LIMIT) {
+    best = [...best.slice(0, at), trace, ...best.slice(at)].slice(0, TRACE_LIMIT);
   }
   return { best, recent };
 }
@@ -57,13 +53,16 @@ export function addTrace(lists, trace) {
  */
 export function createLapRecorder({ laneLength, dt }) {
   let lists = createTraceLists();
+  // The lap being driven: `kept` is false once it can no longer have a trace.
   let running = null;
 
-  /** Starts collecting the lap that began in the step ending with `world`. */
-  function start(world) {
+  /** Starts following the lap that began at `lapStart`. */
+  function follow(world) {
     const { lapStart, laps } = world.timer;
     return {
       lapStart,
+      // A start older than one step means the beginning of the lap was missed.
+      kept: world.time - lapStart <= dt * (1 + 1e-9),
       number: laps.length + 1,
       // Distance of the line just crossed, which is a multiple of the length.
       origin: Math.round(world.car.distance / laneLength) * laneLength,
@@ -90,13 +89,11 @@ export function createLapRecorder({ laneLength, dt }) {
         const { lapStart, laps } = world.timer;
         if (lapStart !== (running?.lapStart ?? null)) {
           const lap = laps[laps.length - 1];
-          if (running !== null && lap?.number === running.number) {
+          if (running?.kept && lap?.number === running.number) {
             const trace = {
               number: lap.number,
               time: lap.time,
-              valid: lap.valid,
               sectors: lap.sectors,
-              exits: lap.exits,
               recordedAt: Math.floor(recordedAt / 1000),
               dt,
               offset: running.offset,
@@ -107,11 +104,13 @@ export function createLapRecorder({ laneLength, dt }) {
             lists = addTrace(lists, trace);
             closed.push(trace);
           }
-          // A start older than one step means the beginning of the lap was missed.
-          const seen = lapStart !== null && world.time - lapStart <= dt * (1 + 1e-9);
-          running = seen ? start(world) : null;
+          running = lapStart === null ? null : follow(world);
         }
-        if (running === null) return;
+        if (!running?.kept) return;
+        if (world.timer.currentLapHadExit || world.car.speed === 0) {
+          running.kept = false;
+          return;
+        }
         const along = Math.min(laneLength, Math.max(0, world.car.distance - running.origin));
         running.distance.push(Math.round(along * 1000));
         running.speed.push(Math.round(world.car.speed * 1000));

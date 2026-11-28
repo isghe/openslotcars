@@ -9,7 +9,7 @@ const L = 4;
 const DT = 0.5;
 
 /** Worlds of a car that is at `distances[i]` at the end of step `i + 1`. */
-function drive(distances, { exitAtStep = null, speed = 2 } = {}) {
+function drive(distances, { exitAtStep = null, stopAtStep = null, speed = 2 } = {}) {
   let timer = createLapTimer();
   let previousDistance = -0.5;
   return distances.map((distance, i) => {
@@ -21,7 +21,8 @@ function drive(distances, { exitAtStep = null, speed = 2 } = {}) {
       timer = markExit(timer, { time: stepIndex * DT, distance, laneLength: L });
     }
     previousDistance = distance;
-    return { stepIndex, time: stepIndex * DT, car: { status: 'onTrack', distance, speed }, timer };
+    const car = { status: 'onTrack', distance, speed: stepIndex === stopAtStep ? 0 : speed };
+    return { stepIndex, time: stepIndex * DT, car, timer };
   });
 }
 
@@ -42,9 +43,7 @@ test('a closed lap yields a trace with one sample per step and the interpolated 
   const lap = steps.at(-1).timer.laps[0];
   assert.equal(trace.number, 1);
   assert.equal(trace.time, lap.time);
-  assert.equal(trace.valid, true);
   assert.equal(trace.sectors, lap.sectors);
-  assert.deepEqual(trace.exits, []);
   assert.equal(trace.recordedAt, 1234);
   assert.equal(trace.dt, DT);
   // Step 1 ends 0.25 s after the crossing; step 5 belongs to the next lap.
@@ -74,13 +73,27 @@ test('the way the steps are split into frames does not change the trace', () => 
   assert.deepStrictEqual(got, expected);
 });
 
-test('a lap with an exit is among the recent ones but not among the best', () => {
+test('a lap with an exit has no trace, and the next lap has one', () => {
+  for (const exitAtStep of [1, 3]) {
+    const recorder = createLapRecorder({ laneLength: L, dt: DT });
+    const closed = recorder.record(frameOf(drive([...ONE_LAP, 6.5, 7.5, 9], { exitAtStep })));
+    assert.deepEqual(closed.map((trace) => trace.number), [2], `exit at step ${exitAtStep}`);
+    assert.deepEqual(recorder.lists.recent, closed);
+    assert.deepEqual(recorder.lists.best, closed);
+  }
+});
+
+test('an exit on the first step of a lap that starts on a step boundary drops that lap', () => {
+  // The line is crossed exactly at the end of step 1, so the offset is zero.
   const recorder = createLapRecorder({ laneLength: L, dt: DT });
-  const [trace] = recorder.record(frameOf(drive(ONE_LAP, { exitAtStep: 3 })));
-  assert.equal(trace.valid, false);
-  assert.equal(trace.exits.length, 1);
-  assert.deepEqual(recorder.lists.recent, [trace]);
-  assert.deepEqual(recorder.lists.best, []);
+  const closed = recorder.record(frameOf(drive([0, 1.5, 2.5, 3.5, 5.5], { exitAtStep: 1 })));
+  assert.deepEqual(closed, []);
+});
+
+test('a lap in which the car stops has no trace, even if it drives on', () => {
+  const recorder = createLapRecorder({ laneLength: L, dt: DT });
+  const closed = recorder.record(frameOf(drive([...ONE_LAP, 6.5, 7.5, 9], { stopAtStep: 3 })));
+  assert.deepEqual(closed.map((trace) => trace.number), [2]);
 });
 
 test('a restart or a discard drops the running lap and keeps the lists', () => {
@@ -116,25 +129,24 @@ test('a line crossing a rounding error short of the line does not give a full la
   assert.equal(trace.distance[0], 0);
 });
 
-const traceOf = (number, time, valid = true) => ({ number, time, valid });
+const traceOf = (number, time) => ({ number, time });
 
 test('the recent list keeps the last ten laps, newest first', () => {
   let lists = createTraceLists();
-  for (let n = 1; n <= TRACE_LIMIT + 3; n += 1) lists = addTrace(lists, traceOf(n, n, n % 2 === 0));
+  for (let n = 1; n <= TRACE_LIMIT + 3; n += 1) lists = addTrace(lists, traceOf(n, n));
   assert.equal(TRACE_LIMIT, 10);
   assert.deepEqual(lists.recent.map((t) => t.number), [13, 12, 11, 10, 9, 8, 7, 6, 5, 4]);
 });
 
-test('the best list keeps the ten fastest valid laps, the older first on a tie', () => {
+test('the best list keeps the ten fastest laps, the older first on a tie', () => {
   let lists = createTraceLists();
   const times = [5, 3, 4, 3, 9, 8, 7, 6, 2, 10, 11, 1];
   times.forEach((time, i) => { lists = addTrace(lists, traceOf(i + 1, time)); });
   assert.deepEqual(lists.best.map((t) => t.time), [1, 2, 3, 3, 4, 5, 6, 7, 8, 9]);
   assert.deepEqual(lists.best.slice(2, 4).map((t) => t.number), [2, 4]);
 
-  // Neither a slower lap nor an invalid one changes the best list.
+  // A slower lap does not change the best list.
   assert.equal(addTrace(lists, traceOf(13, 20)).best, lists.best);
-  assert.equal(addTrace(lists, traceOf(14, 0.5, false)).best, lists.best);
 });
 
 test('adding a trace leaves the previous lists untouched', () => {
