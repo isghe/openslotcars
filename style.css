@@ -240,6 +240,16 @@ kbd {
   margin-top: 12px;
 }
 
+.telemetry-open {
+  display: block;
+  margin-top: 12px;
+}
+
+/* No display button in this window: nothing to leave room for. */
+.telemetry-window h1 {
+  padding-inline-start: 0;
+}
+
 .lap-note,
 .lap-empty {
   margin: 12px 0 0;

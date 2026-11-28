@@ -16,8 +16,8 @@ import { createGame } from './core/game.js';
 import { createContext } from './core/simulation.js';
 import { createHud } from './ui/hud.js';
 import { createFrameMeter } from './ui/frameMeter.js';
-import { createLapLists } from './ui/lapLists.js';
-import { createLapChart } from './ui/lapChart.js';
+import { createTelemetryPanel } from './ui/telemetryPanel.js';
+import { createTelemetryFeed, FEED_NAME } from './ui/telemetryFeed.js';
 import { addressWithCircuit, bindCircuitSelect, circuitFromSearch } from './ui/circuitSelect.js';
 import { addressWithDisplayOption, bindDisplayMenu, displayOptionsFromSearch } from './ui/displayOptions.js';
 import { bindInput } from './ui/input.js';
@@ -39,7 +39,7 @@ bindDisplayMenu({
   panel: document.getElementById('display-options'),
 });
 
-const loadingControls = document.querySelectorAll('.controls button, .controls select, .display-options input, #telemetry-toggle');
+const loadingControls = document.querySelectorAll('.controls button, .controls select, .display-options input, #telemetry-toggle, #telemetry-window');
 
 async function start() {
   const catalog = await loadCircuits();
@@ -65,36 +65,24 @@ async function start() {
     announcer: document.getElementById('announcer'),
   });
 
-  const lapTable = (name) => ({
-    table: document.getElementById(`${name}-table`),
-    body: document.getElementById(`${name}-rows`),
-    empty: document.getElementById(`${name}-empty`),
-  });
-  const byId = (id) => document.getElementById(id);
-  const quantity = (name) => ({
-    top: byId(`${name}-top`),
-    middle: byId(`${name}-middle`),
-    bottom: byId(`${name}-bottom`),
-    chosen: byId(`${name}-chosen`),
-    reference: byId(`${name}-reference`),
-  });
-  const chart = createLapChart({
-    figure: byId('lap-chart'),
-    hint: byId('lap-chart-hint'),
-    title: byId('lap-chart-title'),
-    referenceTitle: byId('lap-chart-reference-title'),
-    referenceKey: byId('lap-chart-reference-key'),
-    length: byId('lap-chart-length'),
-    speed: quantity('speed'),
-    throttle: quantity('throttle'),
-    gap: quantity('gap'),
-  });
-  const lapLists = createLapLists({
-    chart,
-    button: document.getElementById('telemetry-toggle'),
-    panel: document.getElementById('telemetry-panel'),
-    fastest: lapTable('fastest'),
-    recent: lapTable('recent'),
+  const telemetryButton = document.getElementById('telemetry-toggle');
+  const lapLists = createTelemetryPanel(document, { button: telemetryButton });
+  // The telemetry windows opened from this page read the laps from here.
+  const telemetryFeed = createTelemetryFeed();
+  window[FEED_NAME] = telemetryFeed;
+  window.addEventListener('pagehide', () => telemetryFeed.close());
+  const telemetryWindowButton = document.getElementById('telemetry-window');
+  let telemetryWindow;
+  telemetryWindowButton.addEventListener('click', (event) => {
+    if (event.detail !== 0) telemetryWindowButton.blur();
+    // A window still open is only brought to the front, with its chosen lap.
+    // After a reload of the game the name finds it and opens it again.
+    // Either way the game loses the focus, which pauses it.
+    if (!telemetryWindow || telemetryWindow.closed) {
+      telemetryWindow = window.open('./telemetry.html', 'openslotcars-telemetry', 'popup,width=760,height=900');
+    }
+    if (telemetryWindow) telemetryWindow.focus();
+    else document.getElementById('announcer').textContent = 'Unable to open the telemetry window. Please allow pop-ups for this page.';
   });
 
   const controls = createControls();
@@ -108,6 +96,13 @@ async function start() {
   let traceStorage;
   let activeCircuit;
   let laneLength;
+  let circuitName;
+
+  /** Shows the lists in the page and in the telemetry windows. */
+  function showLaps() {
+    lapLists.show(lapRecorder.lists, laneLength);
+    telemetryFeed.publish({ lists: lapRecorder.lists, laneLength, circuitName });
+  }
   const timingArchives = new Map();
   // Recorder of the lap traces and archive of the fastest ones, for each circuit.
   const telemetry = new Map();
@@ -119,6 +114,7 @@ async function start() {
     document.getElementById('lateral-grip').textContent = String(context.params.maxLateralAcceleration);
     activeCircuit = definition;
     laneLength = context.laneLength;
+    circuitName = circuit.name;
     if (!timingArchives.has(definition.id)) {
       const archive = {
         getStorage: () => window.localStorage,
@@ -136,7 +132,7 @@ async function start() {
     timingStorage = timingArchives.get(definition.id);
     ({ recorder: lapRecorder, storage: traceStorage } = telemetry.get(definition.id));
     lapRecorder.discard();
-    lapLists.show(lapRecorder.lists, laneLength);
+    showLaps();
     game = createGame({ context, controls, initialTimer: timingStorage.load() });
     renderer = createRenderer(canvas, circuit, context, displayOptions);
     document.title = `OpenSlotCars - ${circuit.name}`;
@@ -241,7 +237,7 @@ async function start() {
       hud.update(result.world);
       renderer.draw(result.drawn, { steps, restarted });
     }
-    if (closed.length > 0) lapLists.show(lapRecorder.lists, laneLength);
+    if (closed.length > 0) showLaps();
     // In a pause the figures stay on screen as they were, to be read.
     if (result.paused) frameMeter.gap();
     else {

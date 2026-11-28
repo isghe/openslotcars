@@ -1,6 +1,7 @@
 /**
- * The collapsible panel with the tables of the fastest and of the latest laps.
- * It is closed when the page opens.
+ * The panel with the tables of the fastest and of the latest laps. In the game
+ * page a button opens and closes it, and it is closed when the page opens; in
+ * the telemetry window there is no such button.
  *
  * A row can be chosen, with a pointer anywhere on it or with the button of its
  * lap number, to see its chart against the fastest lap; choosing it again
@@ -14,7 +15,7 @@
 import { lapRows } from '../core/lapTable.js';
 
 /**
- * @param {{button: HTMLElement, panel: HTMLElement,
+ * @param {{button?: HTMLElement, panel: HTMLElement,
  *   fastest: {table: HTMLElement, body: HTMLElement, empty: HTMLElement},
  *   recent: {table: HTMLElement, body: HTMLElement, empty: HTMLElement},
  *   chart: {show: Function, reveal: Function}}} elements
@@ -26,7 +27,7 @@ export function createLapLists({ button, panel, fastest, recent, chart }) {
   // The button of each row, with its trace, for the two tables.
   const picks = new Map([[fastest, []], [recent, []]]);
 
-  button.addEventListener('click', (event) => {
+  button?.addEventListener('click', (event) => {
     const open = panel.hidden;
     panel.hidden = !open;
     button.setAttribute('aria-expanded', String(open));
