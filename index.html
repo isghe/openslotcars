@@ -52,8 +52,113 @@
         <button id="throttle" type="button" disabled aria-pressed="false">Throttle</button>
         <button id="pause" type="button" disabled aria-pressed="false">Pause</button>
         <button id="restart" type="button" disabled>Restart</button>
-        <button id="reset-times" type="button" disabled title="Reset lap and sector times for this circuit">Reset&hellip;</button>
+        <button id="reset-times" type="button" disabled title="Reset lap and sector times and lap telemetry for this circuit">Reset&hellip;</button>
         <label class="circuit-choice">Circuit <select id="circuit" disabled></select></label>
+      </section>
+      <section class="telemetry" aria-label="Lap telemetry">
+        <button id="telemetry-toggle" type="button" disabled aria-expanded="false" aria-controls="telemetry-panel">Lap telemetry</button>
+        <div id="telemetry-panel" hidden>
+          <button id="telemetry-window" class="telemetry-open" type="button" disabled>Open in a new window</button>
+          <p class="lap-note">Laps with an exit or a stop are not listed. Times in seconds; the gap is to the fastest lap listed.</p>
+          <table id="fastest-table" class="lap-table" role="table" hidden>
+            <caption>10 fastest laps</caption>
+            <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader" scope="col">Lap</th>
+                <th role="columnheader" scope="col">Time</th>
+                <th role="columnheader" scope="col">Gap</th>
+                <th role="columnheader" scope="col">S1</th>
+                <th role="columnheader" scope="col">S2</th>
+                <th role="columnheader" scope="col">S3</th>
+                <th role="columnheader" scope="col">S4</th>
+                <th role="columnheader" scope="col">Date</th>
+              </tr>
+            </thead>
+            <tbody id="fastest-rows" role="rowgroup"></tbody>
+          </table>
+          <p id="fastest-empty" class="lap-empty">10 fastest laps: none yet.</p>
+          <table id="recent-table" class="lap-table" role="table" hidden>
+            <caption>Latest 10 laps</caption>
+            <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader" scope="col">Lap</th>
+                <th role="columnheader" scope="col">Time</th>
+                <th role="columnheader" scope="col">Gap</th>
+                <th role="columnheader" scope="col">S1</th>
+                <th role="columnheader" scope="col">S2</th>
+                <th role="columnheader" scope="col">S3</th>
+                <th role="columnheader" scope="col">S4</th>
+                <th role="columnheader" scope="col">Date</th>
+              </tr>
+            </thead>
+            <tbody id="recent-rows" role="rowgroup"></tbody>
+          </table>
+          <p id="recent-empty" class="lap-empty">Latest 10 laps: none yet.</p>
+          <p id="lap-chart-hint" class="lap-empty" hidden>Choose a lap in a table to see its chart.</p>
+          <figure id="lap-chart" class="lap-chart" aria-label="Chart of the chosen lap" hidden>
+            <!-- The colors of the sectors along the two lines; not drawn itself. -->
+            <svg class="chart-colors" width="0" height="0" aria-hidden="true">
+              <defs>
+                <linearGradient id="chart-chosen-colors" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1000" y2="0">
+                  <stop offset="0%"/>
+                  <stop offset="25%"/>
+                  <stop offset="25%"/>
+                  <stop offset="50%"/>
+                  <stop offset="50%"/>
+                  <stop offset="75%"/>
+                  <stop offset="75%"/>
+                  <stop offset="100%"/>
+                </linearGradient>
+                <linearGradient id="chart-reference-colors" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1000" y2="0">
+                  <stop offset="0%"/>
+                  <stop offset="25%"/>
+                  <stop offset="25%"/>
+                  <stop offset="50%"/>
+                  <stop offset="50%"/>
+                  <stop offset="75%"/>
+                  <stop offset="75%"/>
+                  <stop offset="100%"/>
+                </linearGradient>
+              </defs>
+            </svg>
+            <figcaption>
+              <span><span class="line-key line-key-chosen" aria-hidden="true"></span><span id="lap-chart-title"></span></span>
+              <span><span id="lap-chart-reference-key" class="line-key line-key-reference" aria-hidden="true"></span><span id="lap-chart-reference-title"></span></span>
+            </figcaption>
+            <p class="plot-name">Sector colors: purple, the record; green, faster than the other line; yellow, otherwise. On a tie the earlier lap wins.</p>
+            <p class="plot-name">Speed (m/s)</p>
+            <div class="plot">
+              <div class="plot-scale"><span id="speed-top"></span><span id="speed-middle"></span><span id="speed-bottom"></span></div>
+              <svg viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="Speed (m/s) along the lap">
+                <path class="plot-grid" d="M0 0H1000M0 50H1000M0 100H1000M0 0V100M250 0V100M500 0V100M750 0V100M1000 0V100"/>
+                <polyline id="speed-chosen" class="plot-chosen" stroke="url(#chart-chosen-colors)"/>
+                <polyline id="speed-reference" class="plot-reference" stroke="url(#chart-reference-colors)"/>
+              </svg>
+            </div>
+            <p class="plot-name">Throttle (%)</p>
+            <div class="plot">
+              <div class="plot-scale"><span id="throttle-top"></span><span id="throttle-middle"></span><span id="throttle-bottom"></span></div>
+              <svg viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="Throttle (%) along the lap">
+                <path class="plot-grid" d="M0 0H1000M0 50H1000M0 100H1000M0 0V100M250 0V100M500 0V100M750 0V100M1000 0V100"/>
+                <polyline id="throttle-chosen" class="plot-chosen" stroke="url(#chart-chosen-colors)"/>
+                <polyline id="throttle-reference" class="plot-reference" stroke="url(#chart-reference-colors)"/>
+              </svg>
+            </div>
+            <p class="plot-name"><span class="line-key line-key-gap" aria-hidden="true"></span>Gap to the fastest lap (left, s, above zero is behind), with the speeds (right, m/s)</p>
+            <div class="plot">
+              <div class="plot-scale"><span id="gap-top"></span><span id="gap-middle"></span><span id="gap-bottom"></span></div>
+              <svg viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="Gap to the fastest lap and speeds along the lap">
+                <path class="plot-grid" d="M0 0H1000M0 50H1000M0 100H1000M0 0V100M250 0V100M500 0V100M750 0V100M1000 0V100"/>
+                <polyline id="gap-speed-chosen" class="plot-chosen" stroke="url(#chart-chosen-colors)"/>
+                <polyline id="gap-speed-reference" class="plot-reference" stroke="url(#chart-reference-colors)"/>
+                <polyline id="gap-chosen" class="plot-gap"/>
+              </svg>
+              <div class="plot-scale plot-scale-right"><span id="gap-speed-top"></span><span id="gap-speed-middle"></span><span id="gap-speed-bottom"></span></div>
+            </div>
+            <div class="plot-sectors" aria-hidden="true"><span>S1</span><span>S2</span><span>S3</span><span>S4</span></div>
+            <div class="plot-distance"><span>0 m</span><span id="lap-chart-length"></span></div>
+          </figure>
+        </div>
       </section>
       <p class="help">
         Hold <kbd>Space</kbd> or <kbd>&uarr;</kbd> to accelerate; the longer you hold,
