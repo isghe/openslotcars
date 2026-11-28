@@ -2,6 +2,10 @@
  * The collapsible panel with the tables of the fastest and of the latest laps.
  * It is closed when the page opens.
  *
+ * A row can be chosen, with a pointer anywhere on it or with the button of its
+ * lap number, to see its chart against the fastest lap; choosing it again
+ * closes the chart.
+ *
  * On a narrow screen the style sheet lays each row out as a grid, which can
  * take the table roles away from the elements: they are therefore written
  * explicitly, here and in the page.
@@ -12,9 +16,16 @@ import { lapRows } from '../core/lapTable.js';
 /**
  * @param {{button: HTMLElement, panel: HTMLElement,
  *   fastest: {table: HTMLElement, body: HTMLElement, empty: HTMLElement},
- *   recent: {table: HTMLElement, body: HTMLElement, empty: HTMLElement}}} elements
+ *   recent: {table: HTMLElement, body: HTMLElement, empty: HTMLElement},
+ *   chart: {show: Function, reveal: Function}}} elements
  */
-export function createLapLists({ button, panel, fastest, recent }) {
+export function createLapLists({ button, panel, fastest, recent, chart }) {
+  let lists = { best: [], recent: [] };
+  let laneLength;
+  let chosen = null;
+  // The button of each row, with its trace, for the two tables.
+  const picks = new Map([[fastest, []], [recent, []]]);
+
   button.addEventListener('click', (event) => {
     const open = panel.hidden;
     panel.hidden = !open;
@@ -23,29 +34,73 @@ export function createLapLists({ button, panel, fastest, recent }) {
     if (event.detail !== 0) button.blur();
   });
 
-  function fill({ table, body, empty }, rows) {
+  /** Marks the chosen rows and draws the chart. */
+  function update() {
+    for (const rows of picks.values()) {
+      for (const { trace, pick } of rows) {
+        pick.setAttribute('aria-pressed', String(trace === chosen));
+      }
+    }
+    chart.show({ chosen, reference: lists.best[0], laneLength });
+  }
+
+  function choose(trace) {
+    chosen = trace === chosen ? null : trace;
+    update();
+    if (chosen) chart.reveal();
+  }
+
+  function fill(list, traces) {
+    const { table, body, empty } = list;
     const element = (tag, role, text) => {
       const node = body.ownerDocument.createElement(tag);
-      node.setAttribute('role', role);
+      if (role) node.setAttribute('role', role);
       if (text !== undefined) node.textContent = text;
       return node;
     };
-    body.replaceChildren(...rows.map((row) => {
+    // The rows are replaced: the focus has to follow its lap.
+    const focused = picks.get(list)
+      .find(({ pick }) => pick === body.ownerDocument.activeElement)?.trace;
+    const made = [];
+    body.replaceChildren(...lapRows(traces, lists.best[0]).map((row, i) => {
+      const trace = traces[i];
       const line = element('tr', 'row');
-      const cells = [row.number, row.time, row.gap, ...row.sectors, row.date]
+      const pick = element('button', null, row.number);
+      pick.type = 'button';
+      pick.className = 'lap-pick';
+      pick.setAttribute('aria-label', `Chart of lap ${row.number}, ${row.time}`);
+      const first = element('td', 'cell');
+      first.append(pick);
+      const cells = [row.time, row.gap, ...row.sectors, row.date]
         .map((text) => element('td', 'cell', text));
-      line.append(...cells);
+      line.append(first, ...cells);
+      // The click of the button reaches the row too.
+      line.addEventListener('click', (event) => {
+        // After a pointer click, Space belongs to the game again.
+        if (event.detail !== 0) pick.blur();
+        choose(trace);
+      });
+      made.push({ trace, pick });
       return line;
     }));
-    table.hidden = rows.length === 0;
-    empty.hidden = rows.length > 0;
+    picks.set(list, made);
+    made.find(({ trace }) => trace === focused)?.pick.focus({ preventScroll: true });
+    table.hidden = traces.length === 0;
+    empty.hidden = traces.length > 0;
   }
 
   return {
-    /** Shows the lists of a lap recorder. Call it only when they change. */
-    show(lists) {
-      fill(fastest, lapRows(lists.best, lists.best[0]));
-      fill(recent, lapRows(lists.recent, lists.best[0]));
+    /**
+     * Shows the lists of a lap recorder, of a lap of `length` metres. Call it
+     * only when they change.
+     */
+    show(next, length) {
+      lists = next;
+      laneLength = length;
+      if (!lists.best.includes(chosen) && !lists.recent.includes(chosen)) chosen = null;
+      fill(fastest, lists.best);
+      fill(recent, lists.recent);
+      update();
     },
   };
 }

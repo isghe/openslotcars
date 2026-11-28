@@ -279,6 +279,131 @@ kbd {
   border-bottom: 1px solid #3a4250;
 }
 
+.lap-table tbody tr {
+  cursor: pointer;
+}
+
+.lap-table tbody tr:hover {
+  background: #1c222a;
+}
+
+.lap-pick {
+  min-width: 100%;
+  min-height: 32px;
+  padding: 2px 4px;
+  border-width: 1px;
+}
+
+@media (pointer: coarse) {
+  .lap-pick {
+    min-height: 44px;
+  }
+}
+
+.lap-chart {
+  margin: 16px 0 0;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.lap-chart figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+}
+
+/* The two lines differ in the dashes and in the width, not only in the color. */
+.line-key {
+  display: inline-block;
+  width: 32px;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+.line-key[hidden] {
+  display: none;
+}
+
+.line-key-chosen {
+  border-top: 3px solid #ffd400;
+}
+
+.line-key-reference {
+  border-top: 2px dashed #e8eaed;
+}
+
+.plot-name {
+  margin: 12px 0 6px;
+  color: var(--page-muted);
+}
+
+.plot {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+}
+
+.plot svg {
+  display: block;
+  width: 100%;
+  height: 110px;
+  overflow: visible;
+  fill: none;
+}
+
+/* The box is stretched to the page: the strokes must keep their width. */
+.plot svg * {
+  vector-effect: non-scaling-stroke;
+}
+
+.plot-scale {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 110px;
+  padding-right: 6px;
+  color: var(--page-muted);
+  font-size: 0.75rem;
+  line-height: 1;
+  text-align: right;
+}
+
+.plot-grid {
+  stroke: #3a4250;
+  stroke-width: 1;
+}
+
+.plot-chosen {
+  stroke: #ffd400;
+  stroke-width: 3;
+}
+
+.plot-reference {
+  stroke: #e8eaed;
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+
+/* Under the boxes, as wide as they are. */
+.plot-sectors,
+.plot-distance {
+  display: flex;
+  margin-left: 48px;
+  color: var(--page-muted);
+}
+
+.plot-sectors {
+  margin-top: 4px;
+  text-align: center;
+}
+
+.plot-sectors span {
+  flex: 1;
+}
+
+.plot-distance {
+  justify-content: space-between;
+}
+
 /* On a narrow screen the four sectors take a second line of each row. */
 @media (max-width: 600px) {
   .lap-table,

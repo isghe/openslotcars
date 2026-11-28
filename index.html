@@ -93,6 +93,41 @@
             <tbody id="recent-rows" role="rowgroup"></tbody>
           </table>
           <p id="recent-empty" class="lap-empty">Latest 10 laps: none yet.</p>
+          <p id="lap-chart-hint" class="lap-empty" hidden>Choose a lap in a table to see its chart.</p>
+          <figure id="lap-chart" class="lap-chart" aria-label="Chart of the chosen lap" hidden>
+            <figcaption>
+              <span><span class="line-key line-key-chosen" aria-hidden="true"></span><span id="lap-chart-title"></span></span>
+              <span><span id="lap-chart-reference-key" class="line-key line-key-reference" aria-hidden="true"></span><span id="lap-chart-reference-title"></span></span>
+            </figcaption>
+            <p class="plot-name">Speed (m/s)</p>
+            <div class="plot">
+              <div class="plot-scale"><span id="speed-top"></span><span id="speed-middle"></span><span id="speed-bottom"></span></div>
+              <svg viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="Speed (m/s) along the lap">
+                <path class="plot-grid" d="M0 0H1000M0 50H1000M0 100H1000M0 0V100M250 0V100M500 0V100M750 0V100M1000 0V100"/>
+                <polyline id="speed-chosen" class="plot-chosen"/>
+                <polyline id="speed-reference" class="plot-reference"/>
+              </svg>
+            </div>
+            <p class="plot-name">Throttle (%)</p>
+            <div class="plot">
+              <div class="plot-scale"><span id="throttle-top"></span><span id="throttle-middle"></span><span id="throttle-bottom"></span></div>
+              <svg viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="Throttle (%) along the lap">
+                <path class="plot-grid" d="M0 0H1000M0 50H1000M0 100H1000M0 0V100M250 0V100M500 0V100M750 0V100M1000 0V100"/>
+                <polyline id="throttle-chosen" class="plot-chosen"/>
+                <polyline id="throttle-reference" class="plot-reference"/>
+              </svg>
+            </div>
+            <p class="plot-name">Gap to the fastest lap (s, above zero is behind)</p>
+            <div class="plot">
+              <div class="plot-scale"><span id="gap-top"></span><span id="gap-middle"></span><span id="gap-bottom"></span></div>
+              <svg viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="Gap to the fastest lap (s, above zero is behind) along the lap">
+                <path class="plot-grid" d="M0 0H1000M0 50H1000M0 100H1000M0 0V100M250 0V100M500 0V100M750 0V100M1000 0V100"/>
+                <polyline id="gap-chosen" class="plot-chosen"/>
+              </svg>
+            </div>
+            <div class="plot-sectors" aria-hidden="true"><span>S1</span><span>S2</span><span>S3</span><span>S4</span></div>
+            <div class="plot-distance"><span>0 m</span><span id="lap-chart-length"></span></div>
+          </figure>
         </div>
       </section>
       <p class="help">

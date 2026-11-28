@@ -17,6 +17,7 @@ import { createContext } from './core/simulation.js';
 import { createHud } from './ui/hud.js';
 import { createFrameMeter } from './ui/frameMeter.js';
 import { createLapLists } from './ui/lapLists.js';
+import { createLapChart } from './ui/lapChart.js';
 import { addressWithCircuit, bindCircuitSelect, circuitFromSearch } from './ui/circuitSelect.js';
 import { addressWithDisplayOption, bindDisplayMenu, displayOptionsFromSearch } from './ui/displayOptions.js';
 import { bindInput } from './ui/input.js';
@@ -69,7 +70,27 @@ async function start() {
     body: document.getElementById(`${name}-rows`),
     empty: document.getElementById(`${name}-empty`),
   });
+  const byId = (id) => document.getElementById(id);
+  const quantity = (name) => ({
+    top: byId(`${name}-top`),
+    middle: byId(`${name}-middle`),
+    bottom: byId(`${name}-bottom`),
+    chosen: byId(`${name}-chosen`),
+    reference: byId(`${name}-reference`),
+  });
+  const chart = createLapChart({
+    figure: byId('lap-chart'),
+    hint: byId('lap-chart-hint'),
+    title: byId('lap-chart-title'),
+    referenceTitle: byId('lap-chart-reference-title'),
+    referenceKey: byId('lap-chart-reference-key'),
+    length: byId('lap-chart-length'),
+    speed: quantity('speed'),
+    throttle: quantity('throttle'),
+    gap: quantity('gap'),
+  });
   const lapLists = createLapLists({
+    chart,
     button: document.getElementById('telemetry-toggle'),
     panel: document.getElementById('telemetry-panel'),
     fastest: lapTable('fastest'),
@@ -86,6 +107,7 @@ async function start() {
   let lapRecorder;
   let traceStorage;
   let activeCircuit;
+  let laneLength;
   const timingArchives = new Map();
   // Recorder of the lap traces and archive of the fastest ones, for each circuit.
   const telemetry = new Map();
@@ -96,6 +118,7 @@ async function start() {
     const context = createContext({ lane: circuit.lanes.inner });
     document.getElementById('lateral-grip').textContent = String(context.params.maxLateralAcceleration);
     activeCircuit = definition;
+    laneLength = context.laneLength;
     if (!timingArchives.has(definition.id)) {
       const archive = {
         getStorage: () => window.localStorage,
@@ -113,7 +136,7 @@ async function start() {
     timingStorage = timingArchives.get(definition.id);
     ({ recorder: lapRecorder, storage: traceStorage } = telemetry.get(definition.id));
     lapRecorder.discard();
-    lapLists.show(lapRecorder.lists);
+    lapLists.show(lapRecorder.lists, laneLength);
     game = createGame({ context, controls, initialTimer: timingStorage.load() });
     renderer = createRenderer(canvas, circuit, context, displayOptions);
     document.title = `OpenSlotCars - ${circuit.name}`;
@@ -218,7 +241,7 @@ async function start() {
       hud.update(result.world);
       renderer.draw(result.drawn, { steps, restarted });
     }
-    if (closed.length > 0) lapLists.show(lapRecorder.lists);
+    if (closed.length > 0) lapLists.show(lapRecorder.lists, laneLength);
     // In a pause the figures stay on screen as they were, to be read.
     if (result.paused) frameMeter.gap();
     else {
