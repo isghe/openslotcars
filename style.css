@@ -322,7 +322,10 @@ kbd {
   gap: 4px 24px;
 }
 
-/* The two lines differ in the dashes and in the width, not only in the color. */
+/*
+ * Both lines take the colors of the sectors: they differ in the dashes, and the
+ * reference in lighter shades.
+ */
 .line-key {
   display: inline-block;
   width: 32px;
@@ -335,11 +338,11 @@ kbd {
 }
 
 .line-key-chosen {
-  border-top: 3px solid #ffd400;
+  border-top: 1px solid var(--page-text);
 }
 
 .line-key-reference {
-  border-top: 2px dashed #e8eaed;
+  border-top: 1px dashed var(--page-text);
 }
 
 .plot-name {
@@ -355,7 +358,7 @@ kbd {
 .plot svg {
   display: block;
   width: 100%;
-  height: 110px;
+  height: 330px;
   overflow: visible;
   fill: none;
 }
@@ -369,7 +372,7 @@ kbd {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  height: 110px;
+  height: 330px;
   padding-right: 6px;
   color: var(--page-muted);
   font-size: 0.75rem;
@@ -382,15 +385,42 @@ kbd {
   stroke-width: 1;
 }
 
+/* Their strokes are the gradients, set in the page. */
 .plot-chosen {
-  stroke: #ffd400;
-  stroke-width: 3;
+  stroke-width: 1;
 }
 
 .plot-reference {
-  stroke: #e8eaed;
-  stroke-width: 1.5;
+  stroke-width: 1;
   stroke-dasharray: 6 4;
+}
+
+.chart-colors {
+  position: absolute;
+}
+
+#chart-chosen-colors [data-color="purple"] {
+  stop-color: #c060ff;
+}
+
+#chart-chosen-colors [data-color="green"] {
+  stop-color: #00ff66;
+}
+
+#chart-chosen-colors [data-color="yellow"] {
+  stop-color: #ffd400;
+}
+
+#chart-reference-colors [data-color="purple"] {
+  stop-color: #d99bff;
+}
+
+#chart-reference-colors [data-color="green"] {
+  stop-color: #6dffab;
+}
+
+#chart-reference-colors [data-color="yellow"] {
+  stop-color: #ffe866;
 }
 
 /* Under the boxes, as wide as they are. */

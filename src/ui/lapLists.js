@@ -5,7 +5,7 @@
  *
  * A row can be chosen, with a pointer anywhere on it or with the button of its
  * lap number, to see its chart against the fastest lap; choosing it again
- * closes the chart.
+ * closes the chart. The records of the sectors only color the chart.
  *
  * On a narrow screen the style sheet lays each row out as a grid, which can
  * take the table roles away from the elements: they are therefore written
@@ -23,6 +23,7 @@ import { lapRows } from '../core/lapTable.js';
 export function createLapLists({ button, panel, fastest, recent, chart }) {
   let lists = { best: [], recent: [] };
   let laneLength;
+  let records = [];
   let chosen = null;
   // The button of each row, with its trace, for the two tables.
   const picks = new Map([[fastest, []], [recent, []]]);
@@ -42,7 +43,7 @@ export function createLapLists({ button, panel, fastest, recent, chart }) {
         pick.setAttribute('aria-pressed', String(trace === chosen));
       }
     }
-    chart.show({ chosen, reference: lists.best[0], laneLength });
+    chart.show({ chosen, reference: lists.best[0], laneLength, records });
   }
 
   function choose(trace) {
@@ -92,15 +93,22 @@ export function createLapLists({ button, panel, fastest, recent, chart }) {
 
   return {
     /**
-     * Shows the lists of a lap recorder, of a lap of `length` metres. Call it
-     * only when they change.
+     * Shows the lists of a lap recorder, of a lap of `length` metres, with the
+     * record of each sector. Call it only when the lists change.
      */
-    show(next, length) {
+    show(next, length, sectorRecords = []) {
       lists = next;
       laneLength = length;
+      records = sectorRecords;
       if (!lists.best.includes(chosen) && !lists.recent.includes(chosen)) chosen = null;
       fill(fastest, lists.best);
       fill(recent, lists.recent);
+      update();
+    },
+
+    /** Colors the chart again after a record changed, without new tables. */
+    setRecords(sectorRecords) {
+      records = sectorRecords;
       update();
     },
   };

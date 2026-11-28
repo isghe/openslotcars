@@ -98,10 +98,24 @@ async function start() {
   let laneLength;
   let circuitName;
 
+  let records = [];
+  const sectorRecords = () => game.world.timer.bestSectors;
+  const publish = () => telemetryFeed.publish({ lists: lapRecorder.lists, laneLength, circuitName, records });
+
   /** Shows the lists in the page and in the telemetry windows. */
   function showLaps() {
-    lapLists.show(lapRecorder.lists, laneLength);
-    telemetryFeed.publish({ lists: lapRecorder.lists, laneLength, circuitName });
+    records = sectorRecords();
+    lapLists.show(lapRecorder.lists, laneLength, records);
+    publish();
+  }
+
+  /** A sector record can fall in the middle of a lap: it colors the charts. */
+  function showRecords() {
+    const next = sectorRecords();
+    if (next.every((record, i) => record === records[i])) return;
+    records = next;
+    lapLists.setRecords(records);
+    publish();
   }
   const timingArchives = new Map();
   // Recorder of the lap traces and archive of the fastest ones, for each circuit.
@@ -132,8 +146,8 @@ async function start() {
     timingStorage = timingArchives.get(definition.id);
     ({ recorder: lapRecorder, storage: traceStorage } = telemetry.get(definition.id));
     lapRecorder.discard();
-    showLaps();
     game = createGame({ context, controls, initialTimer: timingStorage.load() });
+    showLaps();
     renderer = createRenderer(canvas, circuit, context, displayOptions);
     document.title = `OpenSlotCars - ${circuit.name}`;
     canvas.setAttribute(
@@ -238,6 +252,7 @@ async function start() {
       renderer.draw(result.drawn, { steps, restarted });
     }
     if (closed.length > 0) showLaps();
+    else showRecords();
     // In a pause the figures stay on screen as they were, to be read.
     if (result.paused) frameMeter.gap();
     else {

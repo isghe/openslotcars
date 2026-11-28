@@ -32,6 +32,10 @@ export function createTelemetryPanel(document, { button } = {}) {
     referenceTitle: byId('lap-chart-reference-title'),
     referenceKey: byId('lap-chart-reference-key'),
     length: byId('lap-chart-length'),
+    stops: {
+      chosen: byId('chart-chosen-colors').children,
+      reference: byId('chart-reference-colors').children,
+    },
     speed: quantity('speed'),
     throttle: quantity('throttle'),
     gap: quantity('gap'),

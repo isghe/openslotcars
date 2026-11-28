@@ -104,9 +104,9 @@ test('a row is chosen for the chart, against the fastest lap, and closed again',
   const quick = trace(1, 4);
   const slow = trace(2, 4.5);
   lists.show({ best: [quick, slow], recent: [slow, quick] }, 7);
-  assert.deepEqual(chart.shown, { chosen: null, reference: quick, laneLength: 7 });
+  assert.deepEqual(chart.shown, { chosen: null, reference: quick, laneLength: 7, records: [] });
   row(recent, 0).click({ detail: 1 });
-  assert.deepEqual(chart.shown, { chosen: slow, reference: quick, laneLength: 7 });
+  assert.deepEqual(chart.shown, { chosen: slow, reference: quick, laneLength: 7, records: [] });
   assert.equal(chart.revealed, 1);
   // The same lap is marked in both tables, and only it.
   assert.deepEqual([pick(fastest, 0), pick(fastest, 1), pick(recent, 0), pick(recent, 1)]
@@ -137,7 +137,7 @@ test('new lists keep the chosen lap and the focus on it', () => {
   pick(recent, 0).focus();
   const quick = trace(2, 4);
   lists.show({ best: [quick, first], recent: [quick, first] }, 7);
-  assert.deepEqual(chart.shown, { chosen: first, reference: quick, laneLength: 7 });
+  assert.deepEqual(chart.shown, { chosen: first, reference: quick, laneLength: 7, records: [] });
   assert.equal(ownerDocument.activeElement, pick(recent, 1));
   assert.equal(pick(recent, 1).attributes['aria-pressed'], 'true');
   assert.equal(chart.revealed, 1);
@@ -149,5 +149,17 @@ test('a lap that is no longer listed is no longer chosen', () => {
   lists.show({ best: [gone], recent: [gone] }, 7);
   row(recent, 0).click({ detail: 0 });
   lists.show({ best: [], recent: [] }, 9);
-  assert.deepEqual(chart.shown, { chosen: null, reference: undefined, laneLength: 9 });
+  assert.deepEqual(chart.shown, { chosen: null, reference: undefined, laneLength: 9, records: [] });
+});
+
+test('a new record colors the chart again and leaves the tables', () => {
+  const { recent, chart, lists } = setup();
+  const lap = trace(1, 4);
+  lists.show({ best: [lap], recent: [lap] }, 7, [1, 1, 1, 1]);
+  assert.deepEqual(chart.shown.records, [1, 1, 1, 1]);
+  const before = row(recent, 0);
+  row(recent, 0).click({ detail: 0 });
+  lists.setRecords([0.9, 1, 1, 1]);
+  assert.deepEqual(chart.shown, { chosen: lap, reference: lap, laneLength: 7, records: [0.9, 1, 1, 1] });
+  assert.equal(row(recent, 0), before);
 });

@@ -36,6 +36,7 @@ async function start() {
   const lapLists = createTelemetryPanel(document);
 
   const title = document.getElementById('telemetry-title');
+  let shown;
   const unsubscribe = feed.subscribe((state) => {
     // The laps already shown stay on screen when the game goes away.
     status.textContent = state ? '' : 'The game page was closed or reloaded. Open this window again from the game.';
@@ -43,7 +44,10 @@ async function start() {
     if (!state) return;
     title.textContent = `Lap telemetry - ${state.circuitName}`;
     document.title = `OpenSlotCars - ${title.textContent}`;
-    lapLists.show(state.lists, state.laneLength);
+    // With the same lists only the records changed: the tables can stay.
+    if (state.lists === shown) lapLists.setRecords(state.records);
+    else lapLists.show(state.lists, state.laneLength, state.records);
+    shown = state.lists;
   });
   window.addEventListener('pagehide', unsubscribe);
 }

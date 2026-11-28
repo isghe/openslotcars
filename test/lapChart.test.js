@@ -11,11 +11,13 @@ const steady = (number, speed) => {
   return {
     number,
     time,
+    recordedAt: number,
     dt: 1,
     offset: 0.5,
     distance,
     speed: distance.map(() => speed * 1000),
     throttle: distance.map(() => 50),
+    sectors: [1, 1, 1, 1].map(() => time / 4),
   };
 };
 
@@ -65,6 +67,48 @@ test('the chart draws both laps in the same box', () => {
   assert.equal(data.gap.chosen.split(' ').at(-1), '1000.0,0.00');
 });
 
+test('each sector is purple for the record, green if faster than the other line, else yellow', () => {
+  const chosen = { ...steady(2, 1), sectors: [0.9, 1.1, 1, 0.8] };
+  const reference = { ...steady(1, 1), sectors: [1, 1, 1, 1.2] };
+  const records = [0.7, 1, 1, 0.8].map((time) => ({ time }));
+  assert.deepEqual(lapChart(chosen, reference, 4, records).colors, {
+    chosen: ['green', 'yellow', 'yellow', 'purple'],
+    reference: ['yellow', 'purple', 'purple', 'yellow'],
+  });
+  // Alone, a line has nothing to be faster than, and there is no second line.
+  assert.deepEqual(lapChart(chosen, chosen, 4, records).colors, {
+    chosen: ['yellow', 'yellow', 'purple', 'purple'],
+    reference: [],
+  });
+});
+
+test('on equal sectors the lap driven first wins', () => {
+  const first = steady(1, 1);
+  const second = steady(2, 1);
+  const green = Array(4).fill('green');
+  const yellow = Array(4).fill('yellow');
+  // Not records: whichever line is the chosen one.
+  const none = Array(4).fill({ time: 0.5 });
+  assert.deepEqual(lapChart(second, first, 4, none).colors, { chosen: yellow, reference: green });
+  assert.deepEqual(lapChart(first, second, 4, none).colors, { chosen: green, reference: yellow });
+  // On the same second, the lower lap number is the earlier lap.
+  assert.deepEqual(lapChart({ ...second, recordedAt: 1 }, first, 4, none).colors.reference, green);
+  // A record with no lap number goes to the earlier line only.
+  const unknown = Array(4).fill({ time: 1 });
+  assert.deepEqual(lapChart(second, first, 4, unknown).colors,
+    { chosen: yellow, reference: Array(4).fill('purple') });
+});
+
+test('a record is purple only for the lap that set it', () => {
+  const records = Array(4).fill({ time: 1, lapNumber: 2 });
+  const { colors } = lapChart(steady(2, 1), steady(1, 1), 4, records);
+  assert.deepEqual(colors.chosen, Array(4).fill('purple'));
+  assert.deepEqual(colors.reference, Array(4).fill('green'));
+  // A third lap holds it: neither line is purple.
+  const third = Array(4).fill({ time: 1, lapNumber: 3 });
+  assert.ok(!Object.values(lapChart(steady(2, 1), steady(1, 1), 4, third).colors).flat().includes('purple'));
+});
+
 test('the fastest lap itself is drawn alone', () => {
   const fastest = steady(1, 1);
   const data = lapChart(fastest, fastest, 4);
@@ -94,7 +138,9 @@ function elements() {
   });
   return {
     figure: node(), hint: node(), title: node(), referenceTitle: node(), referenceKey: node(),
-    length: node(), speed: quantity(), throttle: quantity(), gap: quantity(false),
+    length: node(),
+    stops: { chosen: Array.from({ length: 8 }, node), reference: Array.from({ length: 8 }, node) },
+    speed: quantity(), throttle: quantity(), gap: quantity(false),
   };
 }
 
@@ -110,6 +156,12 @@ test('the page shows the chart, or the hint, or neither', () => {
   assert.deepEqual([page.figure.hidden, page.hint.hidden, page.referenceKey.hidden], [false, true, false]);
   assert.notEqual(page.speed.reference.attributes.points, '');
   assert.notEqual(page.gap.chosen.attributes.points, '');
+  chart.show({ chosen: steady(2, 0.8), reference: fastest, laneLength: 4, records: [{ time: 1 }] });
+  assert.deepEqual(page.stops.chosen.map((stop) => stop.attributes['data-color']),
+    ['yellow', 'yellow', 'yellow', 'yellow', 'yellow', 'yellow', 'yellow', 'yellow']);
+  // Two stops for each sector: only the first sector of the reference is a record.
+  assert.deepEqual(page.stops.reference.map((stop) => stop.attributes['data-color']),
+    ['purple', 'purple', 'green', 'green', 'green', 'green', 'green', 'green']);
   // Choosing the fastest lap must remove the lines of the one before.
   chart.show({ chosen: fastest, reference: fastest, laneLength: 4 });
   assert.equal(page.referenceKey.hidden, true);

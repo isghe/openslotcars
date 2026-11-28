@@ -6,6 +6,10 @@
  * the distance runs from the finish line on the left to the same line on the
  * right, and the largest value is at the top.
  *
+ * Each sector of a line has a color: purple if the lap holds the record of that
+ * sector, green if it is faster there than the other line, yellow otherwise.
+ * On equal times the lap driven first wins.
+ *
  * This module is pure logic: no DOM, no clock, no randomness.
  */
 
@@ -72,6 +76,30 @@ function samples(trace, name, scale) {
   return trace.distance.map((mm, i) => [mm / 1000, trace[name][i] / scale]);
 }
 
+/** Whether a lap was driven before another one. */
+function earlier(trace, other) {
+  return trace.recordedAt < other.recordedAt
+    || (trace.recordedAt === other.recordedAt && trace.number < other.number);
+}
+
+/** The four colors of one line; `other` is the lap of the other line, if any. */
+function colors(trace, other, records) {
+  return trace.sectors.map((time, i) => {
+    const wins = other !== undefined
+      && (time < other.sectors[i] || (time === other.sectors[i] && earlier(trace, other)));
+    const record = records[i];
+    // A record stays with the lap that set it first. Old archives do not say
+    // which one it was: then the other line decides a tie.
+    if (record && time === record.time) {
+      const holds = record.lapNumber === undefined
+        ? wins || other === undefined || time !== other.sectors[i]
+        : record.lapNumber === trace.number;
+      if (holds) return 'purple';
+    }
+    return wins ? 'green' : 'yellow';
+  });
+}
+
 function describe(trace) {
   return `lap ${trace.number}, ${formatLapTime(trace.time)}`;
 }
@@ -81,12 +109,17 @@ function describe(trace) {
  * @param {object|undefined} reference The fastest trace listed; it can be the
  *   chosen one, and then only one line is drawn.
  * @param {number} laneLength Length of the lap in metres.
+ * @param {Array<{time: number, lapNumber?: number}|null>} [records] The record
+ *   of each sector, as kept by the lap timer.
  * @returns {{title: string, referenceTitle: string, length: string,
- *   speed: object, throttle: object, gap: object}} Each quantity is
+ *   colors: {chosen: string[], reference: string[]},
+ *   speed: object, throttle: object, gap: object}} `colors` has one color per
+ *   sector for each line, none for a line that is not there; the gap takes
+ *   those of the chosen lap. Each quantity is
  *   `{top, middle, bottom, chosen, reference}`: three labels of the axis and the
  *   points of the two lines, empty for a line that is not there.
  */
-export function lapChart(chosen, reference, laneLength) {
+export function lapChart(chosen, reference, laneLength, records = []) {
   const other = reference === chosen ? undefined : reference;
   const traces = other ? [chosen, other] : [chosen];
 
@@ -117,6 +150,10 @@ export function lapChart(chosen, reference, laneLength) {
     title: `Chosen: ${describe(chosen)}`,
     referenceTitle,
     length: `${laneLength.toFixed(2)} m`,
+    colors: {
+      chosen: colors(chosen, other, records),
+      reference: other ? colors(other, chosen, records) : [],
+    },
     speed: quantity('speed', 1000, Math.ceil(fastestSpeed), (value) => String(value)),
     throttle: quantity('throttle', 1, 100, (value) => String(value)),
     gap: {
