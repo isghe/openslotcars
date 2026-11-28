@@ -10,6 +10,7 @@ import { buildCircuit } from './core/circuits.js';
 import { loadCircuits } from './data/loadCircuits.js';
 import { createTimingStorage } from './data/timingStorage.js';
 import { createControls } from './core/controls.js';
+import { createLapRecorder } from './core/lapTrace.js';
 import { createGame } from './core/game.js';
 import { createContext } from './core/simulation.js';
 import { createHud } from './ui/hud.js';
@@ -68,8 +69,11 @@ async function start() {
   let game;
   let renderer;
   let timingStorage;
+  let lapRecorder;
   let activeCircuit;
   const timingArchives = new Map();
+  // Traces of this visit, for each circuit.
+  const lapRecorders = new Map();
 
   /** Builds the circuit, the car on it and the drawing, and shows its name. */
   function startCircuit(definition) {
@@ -86,6 +90,11 @@ async function start() {
       }));
     }
     timingStorage = timingArchives.get(definition.id);
+    if (!lapRecorders.has(definition.id)) {
+      lapRecorders.set(definition.id, createLapRecorder({ laneLength: context.laneLength, dt: context.dt }));
+    }
+    lapRecorder = lapRecorders.get(definition.id);
+    lapRecorder.discard();
     game = createGame({ context, controls, initialTimer: timingStorage.load() });
     renderer = createRenderer(canvas, circuit, context, displayOptions);
     document.title = `OpenSlotCars - ${circuit.name}`;
@@ -174,6 +183,7 @@ async function start() {
   function frame(now) {
     const workStart = performance.now();
     const result = game.frame(now);
+    lapRecorder.record({ ...result, recordedAt: Date.now() });
     const simulated = performance.now();
     timingStorage.save(result.world.timer);
     const saved = performance.now();

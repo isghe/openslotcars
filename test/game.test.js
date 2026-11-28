@@ -266,3 +266,18 @@ test('an invalid frame time is rejected', () => {
   assert.throws(() => game.frame(Number.NaN), RangeError);
   assert.throws(() => game.frame(Number.POSITIVE_INFINITY), RangeError);
 });
+
+test('the frame reports the throttle used by each step it ran', () => {
+  const { controls, frames } = setup();
+  assert.deepStrictEqual(frames(1).throttles, []);
+  controls.keyDown('Space');
+  const { throttles, steps } = frames(1);
+  assert.equal(throttles.length, steps.length);
+  // The ramp takes 0.4 s, so each step of 1/120 s adds 1/48.
+  assert.ok(Math.abs(throttles[0] - 1 / 48) < 1e-12);
+  assert.ok(Math.abs(throttles[1] - 2 / 48) < 1e-12);
+  controls.keyUp('Space');
+  assert.deepStrictEqual(frames(1).throttles, [0, 0]);
+  controls.keyDown('KeyP');
+  assert.deepStrictEqual(frames(1).throttles, []);
+});

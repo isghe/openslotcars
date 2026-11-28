@@ -34,11 +34,13 @@ export function createGame({ context, controls, initialTimer = createLapTimer() 
      * Advances the game up to the frame time `now`.
      * @param {number} now Time of the frame in milliseconds, from any origin
      *   as long as it never goes back.
-     * @returns {{world: object, drawn: object, steps: object[], paused: boolean, restarted: boolean}}
+     * @returns {{world: object, drawn: object, steps: object[], throttles: number[],
+     *   paused: boolean, restarted: boolean}}
      *   `world` is the state of the simulation, `drawn` the world to draw
      *   (interpolated between two steps), `steps` the world after each step run
      *   in this frame, oldest first (empty when none ran, as in a pause; if any
-     *   ran, the last one is `world`), `paused` whether the game is paused and
+     *   ran, the last one is `world`), `throttles` the throttle given to each of
+     *   those steps, `paused` whether the game is paused and
      *   `restarted` whether a new race started in this frame.
      */
     frame(now) {
@@ -59,7 +61,7 @@ export function createGame({ context, controls, initialTimer = createLapTimer() 
         // No time passes while paused: the next frame starts from zero.
         lastFrameTime = null;
         stepper.reset();
-        return { world, drawn: world, steps: [], paused: true, restarted };
+        return { world, drawn: world, steps: [], throttles: [], paused: true, restarted };
       }
 
       const elapsed = lastFrameTime === null ? 0 : (now - lastFrameTime) / 1000;
@@ -67,16 +69,19 @@ export function createGame({ context, controls, initialTimer = createLapTimer() 
 
       const { steps: count, alpha } = stepper.advance(elapsed);
       const steps = [];
+      const throttles = [];
       for (let i = 0; i < count; i += 1) {
         controls.step(context.dt);
         previous = world;
         world = stepWorld(world, { throttle: controls.throttle }, context);
         steps.push(world);
+        throttles.push(controls.throttle);
       }
       return {
         world,
         drawn: interpolateWorld(previous, world, alpha),
         steps,
+        throttles,
         paused: false,
         restarted,
       };
