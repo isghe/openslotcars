@@ -149,9 +149,10 @@ and the local date and time; on narrow screens the sectors take a second line.
 Choosing a row, with a pointer or with the button of its lap number, shows its
 chart below the tables; choosing it again closes it. Speed and throttle are
 drawn along the lap for the chosen lap (solid line) and for the fastest one
-listed (dashed line). The third box is the gap between them at each distance,
-above zero where the chosen lap is behind. Vertical lines mark the sectors.
-The fastest lap itself is drawn alone.
+listed (dashed line). The third box is the gap between them at each distance
+(a plain line, scale on the left), above zero where the chosen lap is behind,
+over the two speeds again (scale on the right). Vertical lines mark the
+sectors. The fastest lap itself is drawn alone.
 
 Each sector of a line takes a color, in lighter shades on the dashed line:
 
@@ -159,8 +160,7 @@ Each sector of a line takes a color, in lighter shades on the dashed line:
 - **green**: otherwise, it is faster there than the other line;
 - **yellow**: any other case.
 
-On exactly equal sector times the lap driven first wins. The gap takes the
-colors of the chosen lap.
+On exactly equal sector times the lap driven first wins.
 
 **Open in a new window**, in the panel, opens `telemetry.html` with the same
 tables and chart, and its own chosen lap. It follows the laps and the circuit

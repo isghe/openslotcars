@@ -144,13 +144,16 @@
                 <polyline id="throttle-reference" class="plot-reference" stroke="url(#chart-reference-colors)"/>
               </svg>
             </div>
-            <p class="plot-name">Gap to the fastest lap (s, above zero is behind)</p>
+            <p class="plot-name"><span class="line-key line-key-gap" aria-hidden="true"></span>Gap to the fastest lap (left, s, above zero is behind), with the speeds (right, m/s)</p>
             <div class="plot">
               <div class="plot-scale"><span id="gap-top"></span><span id="gap-middle"></span><span id="gap-bottom"></span></div>
-              <svg viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="Gap to the fastest lap (s, above zero is behind) along the lap">
+              <svg viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="Gap to the fastest lap and speeds along the lap">
                 <path class="plot-grid" d="M0 0H1000M0 50H1000M0 100H1000M0 0V100M250 0V100M500 0V100M750 0V100M1000 0V100"/>
-                <polyline id="gap-chosen" class="plot-chosen" stroke="url(#chart-chosen-colors)"/>
+                <polyline id="gap-speed-chosen" class="plot-chosen" stroke="url(#chart-chosen-colors)"/>
+                <polyline id="gap-speed-reference" class="plot-reference" stroke="url(#chart-reference-colors)"/>
+                <polyline id="gap-chosen" class="plot-gap"/>
               </svg>
+              <div class="plot-scale plot-scale-right"><span id="gap-speed-top"></span><span id="gap-speed-middle"></span><span id="gap-speed-bottom"></span></div>
             </div>
             <div class="plot-sectors" aria-hidden="true"><span>S1</span><span>S2</span><span>S3</span><span>S4</span></div>
             <div class="plot-distance"><span>0 m</span><span id="lap-chart-length"></span></div>

@@ -352,7 +352,9 @@ kbd {
 
 .plot {
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr);
+  /* The right column is for the second scale; every box leaves it free, so
+     that the three stay aligned. */
+  grid-template-columns: 48px minmax(0, 1fr) 40px;
 }
 
 .plot svg {
@@ -378,6 +380,20 @@ kbd {
   font-size: 0.75rem;
   line-height: 1;
   text-align: right;
+}
+
+.plot-scale-right {
+  padding: 0 0 0 6px;
+  text-align: left;
+}
+
+.plot-gap {
+  stroke: var(--page-text);
+  stroke-width: 1;
+}
+
+.line-key-gap {
+  border-top: 1px solid var(--page-text);
 }
 
 .plot-grid {
@@ -427,7 +443,7 @@ kbd {
 .plot-sectors,
 .plot-distance {
   display: flex;
-  margin-left: 48px;
+  margin: 0 40px 0 48px;
   color: var(--page-muted);
 }
 

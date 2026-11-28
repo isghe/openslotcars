@@ -39,6 +39,7 @@ export function createTelemetryPanel(document, { button } = {}) {
     speed: quantity('speed'),
     throttle: quantity('throttle'),
     gap: quantity('gap'),
+    gapSpeed: quantity('gap-speed'),
   });
   return createLapLists({
     chart,

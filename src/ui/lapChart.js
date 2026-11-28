@@ -12,7 +12,8 @@ import { lapChart } from '../core/lapChart.js';
  * @param {{figure: HTMLElement, hint: HTMLElement, title: HTMLElement,
  *   referenceTitle: HTMLElement, referenceKey: HTMLElement, length: HTMLElement,
  *   stops: {chosen: ArrayLike<Element>, reference: ArrayLike<Element>},
- *   speed: object, throttle: object, gap: object}} elements Each quantity is
+ *   speed: object, throttle: object, gap: object, gapSpeed: object}} elements
+ *   `gapSpeed` are the speeds in the box of the gap. Each quantity is
  *   `{top, middle, bottom, chosen, reference}`; `stops` are those of the two
  *   gradients.
  */
@@ -39,13 +40,15 @@ export function createLapChart(elements) {
       // The sample of the dashed line only goes with a second lap.
       referenceKey.hidden = !data.speed.reference;
       length.textContent = data.length;
-      for (const name of ['speed', 'throttle', 'gap']) {
+      // The box of the gap shows the speeds too, with their own scale.
+      for (const name of ['speed', 'throttle', 'gap', 'gapSpeed']) {
+        const shown = data[name === 'gapSpeed' ? 'speed' : name];
         const { top, middle, bottom, chosen: own, reference: other } = elements[name];
-        top.textContent = data[name].top;
-        middle.textContent = data[name].middle;
-        bottom.textContent = data[name].bottom;
-        own.setAttribute('points', data[name].chosen);
-        other?.setAttribute('points', data[name].reference);
+        top.textContent = shown.top;
+        middle.textContent = shown.middle;
+        bottom.textContent = shown.bottom;
+        own.setAttribute('points', shown.chosen);
+        other?.setAttribute('points', shown.reference);
       }
     },
 

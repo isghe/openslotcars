@@ -140,7 +140,7 @@ function elements() {
     figure: node(), hint: node(), title: node(), referenceTitle: node(), referenceKey: node(),
     length: node(),
     stops: { chosen: Array.from({ length: 8 }, node), reference: Array.from({ length: 8 }, node) },
-    speed: quantity(), throttle: quantity(), gap: quantity(false),
+    speed: quantity(), throttle: quantity(), gap: quantity(false), gapSpeed: quantity(),
   };
 }
 
@@ -156,6 +156,12 @@ test('the page shows the chart, or the hint, or neither', () => {
   assert.deepEqual([page.figure.hidden, page.hint.hidden, page.referenceKey.hidden], [false, true, false]);
   assert.notEqual(page.speed.reference.attributes.points, '');
   assert.notEqual(page.gap.chosen.attributes.points, '');
+  // The box of the gap has the two speeds too, with their scale.
+  for (const line of ['chosen', 'reference']) {
+    assert.equal(page.gapSpeed[line].attributes.points, page.speed[line].attributes.points);
+  }
+  assert.deepEqual([page.gapSpeed.top.textContent, page.gapSpeed.bottom.textContent], ['1', '0']);
+  assert.notEqual(page.gap.chosen.attributes.points, page.gapSpeed.chosen.attributes.points);
   chart.show({ chosen: steady(2, 0.8), reference: fastest, laneLength: 4, records: [{ time: 1 }] });
   assert.deepEqual(page.stops.chosen.map((stop) => stop.attributes['data-color']),
     ['yellow', 'yellow', 'yellow', 'yellow', 'yellow', 'yellow', 'yellow', 'yellow']);
@@ -166,5 +172,6 @@ test('the page shows the chart, or the hint, or neither', () => {
   chart.show({ chosen: fastest, reference: fastest, laneLength: 4 });
   assert.equal(page.referenceKey.hidden, true);
   assert.equal(page.speed.reference.attributes.points, '');
+  assert.equal(page.gapSpeed.reference.attributes.points, '');
   assert.equal(page.gap.chosen.attributes.points, '');
 });
