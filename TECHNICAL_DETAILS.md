@@ -5,6 +5,7 @@
 - [Status](#status)
 - [Running it](#running-it)
   - [Controls](#controls)
+  - [Lap telemetry](#lap-telemetry)
   - [Tests](#tests)
 - [How it works](#how-it-works)
 - [Circuit data](#circuit-data)
@@ -38,6 +39,7 @@ This is a first playable prototype.
 - Marks that the rear tires leave on the track while the tail slides, stronger the harder the tail slides, turning from light grey to red towards the spin-out, and fading out after about four seconds.
 - Lap timing with four equal-distance sectors along the driven lane. Each lap records four individual sector durations, with interpolated boundary crossing times. Each sector end has a pair of fixed squares on each side of the track, clear of the curbs: the first square is white without a completed sector, red when the latest sector is invalid, yellow when the latest valid sector duration is slower than its record, and green when it matches or improves that record. The second square is purple for a new best valid cumulative time since the finish line. At the finish, the purple square reports the complete lap record. The first valid attempt establishes each record and activates both squares. Squares update independently and hold until the next completion of that sector, without flashing. Invalid sectors turn the first square red; invalid cumulative times turn the second square red. Valid cumulative times without a new record leave the second square white. An exit invalidates its sector and all cumulative times for the remainder of that lap; later clean sectors can still set sector records. Restarting, changing circuit or reloading starts a fresh attempt and clears the track feedback squares while retaining saved laps and records.
 - Keyboard and touch controls, pause and restart.
+- [Lap telemetry](#lap-telemetry): speed, throttle and gap along the lap for the fastest and the latest clean laps, in the page or in a window of its own.
 - An accessible timing panel, with events announced in a polite live region. Best sectors sum shows the sum of the four session-best valid sector durations, even when set on different laps. It appears once all four sectors have a valid record, updates whenever a sector improves, and is restored with the saved records. Four marks below Best lap describe each individual sector: purple for a time matching the current session record (including ties), green for a sector that set a record when completed but has since been beaten, yellow for a timed sector that did not establish a record, and white when no sector time is available. Each recorded sector retains whether it established a new record; merely tying a record does not establish one. The marks update when records change, even if the best lap stays the same, and are restored with the best lap. Resetting saved times returns the marks to white. A tooltip and accessible label name each sector's color.
 
 **Planned**
@@ -70,7 +72,7 @@ Browsers refuse to load ES modules from `file://` pages, so opening `index.html`
 | Brake | Release the key | Release the button |
 | Pause or resume | `P` or `Esc` | **Pause** button |
 | Restart, keeping saved times | `R` | **Restart** button |
-| Clear the current circuit's saved times, with confirmation | — | **Reset…** button |
+| Clear the current circuit's saved times and lap telemetry, with confirmation | — | **Reset…** button |
 
 The throttle rises gradually while the key is held, in 0.4 seconds from nothing to full, and drops to zero as soon as it is released. A short tap therefore gives a partial throttle. At full throttle the car is too fast for the curves, so the way to a good lap is to dose the throttle.
 
@@ -95,9 +97,9 @@ so an unfinished lap's events are discarded on restart or page reload.
 New timing results are saved at sector boundaries, rather than
 on every animation frame. The car position and unfinished lap are not restored.
 Restart keeps these archives; Reset asks for confirmation before deleting the
-current circuit and configuration's archive and resetting its car and timing
-panel. Other circuits and configurations are unaffected. Circuit geometry,
-physics settings and simulation rules are part of the archive signature, so
+current circuit and configuration's archive, with its [lap
+traces](#lap-telemetry), and resetting its car and timing panel. Other circuits
+and configurations are unaffected. Circuit geometry, physics settings and simulation rules are part of the archive signature, so
 changing them selects a separate archive. Returning to an earlier configuration
 restores its records. Malformed or incompatible archive contents are ignored.
 Legacy archives at `openslotcars:timing:v1:<circuit-id>` are read when their
@@ -113,13 +115,69 @@ driving continues with in-memory records for the current visit; failed writes
 are not persisted. If Reset cannot remove the saved archive, it leaves the
 current times intact and reports the failure.
 
+### Lap telemetry
+
+The game records one sample per simulation step (1/120 s) of the running lap:
+the distance from the finish line along the driven lane (mm), the speed (mm/s)
+and the throttle given to that step (hundredths). A closed lap becomes a
+*trace*: these samples, the lap number and time, the four sector durations and
+the date.
+
+Only clean laps have a trace: a lap in which the car left the track or came to
+a stop has none, and is in neither list. The lap timer is not affected. Restart
+and a change of circuit drop the lap being driven, and laps driven before
+telemetry existed have no trace.
+
+Two lists are kept for each circuit:
+
+- **10 fastest laps**, fastest first; on equal times the older lap comes first.
+  They are saved in localStorage under
+  `openslotcars:telemetry:v1:<circuit-id>:<encoded-signature>`, apart from the
+  timing archive but with the same signature, and are written only when the list
+  changes. A damaged or unavailable archive leaves them in memory for the
+  visit.
+- **Latest 10 laps**, newest first. They last until the page is reloaded.
+
+These lists can differ from the times of the timing archive, which also counts
+laps that have no trace. **Reset…** deletes both lists of the current circuit
+and configuration, saved and in memory.
+
+The **Lap telemetry** button opens the panel, closed when the page loads. Each
+row shows the lap number, time, gap to the fastest lap *listed*, four sectors
+and the local date and time; on narrow screens the sectors take a second line.
+
+Choosing a row, with a pointer or with the button of its lap number, shows its
+chart below the tables; choosing it again closes it. Speed and throttle are
+drawn along the lap for the chosen lap (solid line) and for the fastest one
+listed (dashed line). The third box is the gap between them at each distance,
+above zero where the chosen lap is behind. Vertical lines mark the sectors.
+The fastest lap itself is drawn alone.
+
+Each sector of a line takes a color, in lighter shades on the dashed line:
+
+- **purple**: the lap set the record of that sector;
+- **green**: otherwise, it is faster there than the other line;
+- **yellow**: any other case.
+
+On exactly equal sector times the lap driven first wins. The gap takes the
+colors of the chosen lap.
+
+**Open in a new window**, in the panel, opens `telemetry.html` with the same
+tables and chart, and its own chosen lap. It follows the laps and the circuit
+of the game page, which hands them over directly (`window.opener`); nothing is
+sent anywhere. Clicking the button again brings the open window to the front.
+If the game page is closed or reloaded, the window keeps what it shows and says
+so: open it again from the game. Opened on its own it only says how to open it.
+As on any loss of focus, the game pauses when you go to that window; return to
+the game and press `P`.
+
 ### Tests
 
 ```sh
 npm test
 ```
 
-This runs the tests with the test runner built into Node (`node --test`). They cover the geometry, the circuits (each one must close, with the lane lengths worked out by hand), the physics (the body and its sliding tail included), the lap timer and sector records, the simulation, the logic of each frame (pause and restart included), the controls, the content of the timing panel, the circuit menu and the circuit named in the address, the logic of the tire marks, the static server and the handling of keyboard, pointer and focus events (run against simple stand-ins for the page, not a real browser). The white, red, yellow and green sector squares and the white, red and purple cumulative squares are checked with a stand-in canvas on every circuit. The actual canvas appearance, the wiring in `src/main.js` and the connection of the timing panel to the page are checked by hand in a browser.
+This runs the tests with the test runner built into Node (`node --test`). They cover the geometry, the circuits (each one must close, with the lane lengths worked out by hand), the physics (the body and its sliding tail included), the lap timer and sector records, the simulation, the logic of each frame (pause and restart included), the controls, the content of the timing panel, the circuit menu and the circuit named in the address, the logic of the tire marks, the lap traces with their storage, tables and chart (and the hand-over to the telemetry window), the static server and the handling of keyboard, pointer and focus events (run against simple stand-ins for the page, not a real browser). The white, red, yellow and green sector squares and the white, red and purple cumulative squares are checked with a stand-in canvas on every circuit. The actual canvas appearance, the wiring in `src/main.js` and `src/telemetryWindow.js` and the connection of the timing panel to the page are checked by hand in a browser.
 
 ## How it works
 
@@ -129,7 +187,7 @@ This runs the tests with the test runner built into Node (`node --test`). They c
 - **Simulation** (`src/core/simulation.js`, `src/core/stepper.js`): the world advances in fixed steps of 1/120 s, whatever the frame rate, so results are deterministic. The drawing is interpolated between two steps. The rule `tailSlide` turns the body model on, and it is on by default; with it off the car is a single point on the lane and leaves the track as soon as the grip limit is exceeded. The body model needs a step shorter than the pin-to-axle distance over the free speed of the car (about 1/62 s with the default parameters), and the simulation refuses a longer one.
 - **Lap timing** (`src/core/lapTimer.js`): the instant of each crossing of the finish line is interpolated inside the step, which removes the rounding of lap times to a whole step. Their accuracy still depends on the physics step, because the motion is integrated only to first order: for a lap at a constant throttle the error against a much finer step is about 2.7 ms at the default 1/120 s and more than 10 ms at 1/30 s (see `test/simulation.test.js`).
 - **Frame logic** (`src/core/game.js`): what happens in each animation frame, including the pause (no time passes, and the time spent in pause is not made up for) and the restart.
-- **Page** (`src/ui/`, `src/main.js`): the canvas drawing, the input handling and the timing panel. The tire marks (`src/ui/tireMarks.js`) are only a visual aid: the module keeps the segments that the two rear wheels traced between two simulation steps while sliding (the page gives it every step, so the marks are the same at any frame rate for the same simulation steps; this was checked down to 5 frames per second in a browser, by comparing the pixels of the marks. Below 4 frames per second the game takes at most 0.25 s of each frame, so the real time that is left out is not made up for), gives each a strength in proportion to how hard the tail slid (the share of the rear grip that works against the car, up to a reference intensity of 0.4, above which a mark is as strong as it gets), gives each a heat as well (0 up to that same 0.4, rising to 1 at an intensity of 0.7, a choice of the drawing: the drawing paints a mark from light grey to red with it, and makes the hottest ones more opaque) and fades them out, and the drawing only paints them. After an exit, the marks follow the rear wheels as the car slides and spins on the table, at full sliding intensity until it stops; putting it back on the lane does not leave a connecting mark.
+- **Page** (`src/ui/`, `src/main.js`): the canvas drawing, the input handling, the timing panel and the lap telemetry. The tire marks (`src/ui/tireMarks.js`) are only a visual aid: the module keeps the segments that the two rear wheels traced between two simulation steps while sliding (the page gives it every step, so the marks are the same at any frame rate for the same simulation steps; this was checked down to 5 frames per second in a browser, by comparing the pixels of the marks. Below 4 frames per second the game takes at most 0.25 s of each frame, so the real time that is left out is not made up for), gives each a strength in proportion to how hard the tail slid (the share of the rear grip that works against the car, up to a reference intensity of 0.4, above which a mark is as strong as it gets), gives each a heat as well (0 up to that same 0.4, rising to 1 at an intensity of 0.7, a choice of the drawing: the drawing paints a mark from light grey to red with it, and makes the hottest ones more opaque) and fades them out, and the drawing only paints them. After an exit, the marks follow the rear wheels as the car slides and spins on the table, at full sliding intensity until it stops; putting it back on the lane does not leave a connecting mark.
 
 The logic in `src/core/` is pure: it does not touch the page, read a clock or use random numbers, so it also runs in Node.
 
@@ -161,9 +219,9 @@ on). It shows, in the top right corner and over the last 5 s of play: the
 average frame rate (`fps`), the longest time between two frames (`worst`), how
 many of those times exceed 1.5 times the median one (`long`) and the longest time
 spent by the game code in a frame (`code`). Beside them are the parts of that
-same frame: `sim` (simulation), `save` (saving of the times) and `draw` (panel
-and canvas). The times are in milliseconds. `code` is the time of the frame
-callback only: it does not include the work the browser does afterwards to put
+same frame: `sim` (simulation and recording of the telemetry), `save` (saving of
+the times and lap traces) and `draw` (panel, canvas and lap tables). The times
+are in milliseconds. `code` is the time of the frame callback only: it does not include the work the browser does afterwards to put
 the drawing on screen. The figures stand still while the game is paused.
 
 Each join between arcs has one shared exit/entry line, even when both arcs
@@ -269,12 +327,17 @@ length formulas and validate parsing, catalog loading and HTTP error handling.
 
 ```
 index.html, style.css, favicon.svg   the page
+telemetry.html                       the telemetry window
 src/main.js                          entry point and main loop
+src/telemetryWindow.js               entry point of the telemetry window
 circuits/                            ordered index and per-circuit JSON data
-src/data/                            asynchronous circuit catalog loading
+src/data/                            circuit catalog loading, browser archives of
+                                     times and lap traces
 src/core/                            pure logic: geometry, circuits, physics,
-                                     simulation, stepper, game, lap timer, controls, timing
-src/ui/                              canvas drawing, input, timing panel, circuit menu
+                                     simulation, stepper, game, lap timer, controls, timing,
+                                     lap traces, tables and chart
+src/ui/                              canvas drawing, input, timing panel, circuit menu,
+                                     lap telemetry
 scripts/serve.mjs                    local static file server
 test/                                automated tests
 ```
