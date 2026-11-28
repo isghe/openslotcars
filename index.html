@@ -55,6 +55,46 @@
         <button id="reset-times" type="button" disabled title="Reset lap and sector times for this circuit">Reset&hellip;</button>
         <label class="circuit-choice">Circuit <select id="circuit" disabled></select></label>
       </section>
+      <section class="telemetry" aria-label="Lap telemetry">
+        <button id="telemetry-toggle" type="button" disabled aria-expanded="false" aria-controls="telemetry-panel">Lap telemetry</button>
+        <div id="telemetry-panel" hidden>
+          <p class="lap-note">Laps with an exit or a stop are not listed. Times in seconds; the gap is to the fastest lap listed.</p>
+          <table id="fastest-table" class="lap-table" role="table" hidden>
+            <caption>10 fastest laps</caption>
+            <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader" scope="col">Lap</th>
+                <th role="columnheader" scope="col">Time</th>
+                <th role="columnheader" scope="col">Gap</th>
+                <th role="columnheader" scope="col">S1</th>
+                <th role="columnheader" scope="col">S2</th>
+                <th role="columnheader" scope="col">S3</th>
+                <th role="columnheader" scope="col">S4</th>
+                <th role="columnheader" scope="col">Date</th>
+              </tr>
+            </thead>
+            <tbody id="fastest-rows" role="rowgroup"></tbody>
+          </table>
+          <p id="fastest-empty" class="lap-empty">10 fastest laps: none yet.</p>
+          <table id="recent-table" class="lap-table" role="table" hidden>
+            <caption>Latest 10 laps</caption>
+            <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader" scope="col">Lap</th>
+                <th role="columnheader" scope="col">Time</th>
+                <th role="columnheader" scope="col">Gap</th>
+                <th role="columnheader" scope="col">S1</th>
+                <th role="columnheader" scope="col">S2</th>
+                <th role="columnheader" scope="col">S3</th>
+                <th role="columnheader" scope="col">S4</th>
+                <th role="columnheader" scope="col">Date</th>
+              </tr>
+            </thead>
+            <tbody id="recent-rows" role="rowgroup"></tbody>
+          </table>
+          <p id="recent-empty" class="lap-empty">Latest 10 laps: none yet.</p>
+        </div>
+      </section>
       <p class="help">
         Hold <kbd>Space</kbd> or <kbd>&uarr;</kbd> to accelerate; the longer you hold,
         the more throttle you give. Release to brake. Too fast in a curve and the

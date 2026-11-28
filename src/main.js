@@ -16,6 +16,7 @@ import { createGame } from './core/game.js';
 import { createContext } from './core/simulation.js';
 import { createHud } from './ui/hud.js';
 import { createFrameMeter } from './ui/frameMeter.js';
+import { createLapLists } from './ui/lapLists.js';
 import { addressWithCircuit, bindCircuitSelect, circuitFromSearch } from './ui/circuitSelect.js';
 import { addressWithDisplayOption, bindDisplayMenu, displayOptionsFromSearch } from './ui/displayOptions.js';
 import { bindInput } from './ui/input.js';
@@ -37,7 +38,7 @@ bindDisplayMenu({
   panel: document.getElementById('display-options'),
 });
 
-const loadingControls = document.querySelectorAll('.controls button, .controls select, .display-options input');
+const loadingControls = document.querySelectorAll('.controls button, .controls select, .display-options input, #telemetry-toggle');
 
 async function start() {
   const catalog = await loadCircuits();
@@ -61,6 +62,18 @@ async function start() {
     bestSectorLaps: document.getElementById('best-sector-laps'),
     laps: document.getElementById('laps'),
     announcer: document.getElementById('announcer'),
+  });
+
+  const lapTable = (name) => ({
+    table: document.getElementById(`${name}-table`),
+    body: document.getElementById(`${name}-rows`),
+    empty: document.getElementById(`${name}-empty`),
+  });
+  const lapLists = createLapLists({
+    button: document.getElementById('telemetry-toggle'),
+    panel: document.getElementById('telemetry-panel'),
+    fastest: lapTable('fastest'),
+    recent: lapTable('recent'),
   });
 
   const controls = createControls();
@@ -100,6 +113,7 @@ async function start() {
     timingStorage = timingArchives.get(definition.id);
     ({ recorder: lapRecorder, storage: traceStorage } = telemetry.get(definition.id));
     lapRecorder.discard();
+    lapLists.show(lapRecorder.lists);
     game = createGame({ context, controls, initialTimer: timingStorage.load() });
     renderer = createRenderer(canvas, circuit, context, displayOptions);
     document.title = `OpenSlotCars - ${circuit.name}`;
@@ -189,7 +203,7 @@ async function start() {
   function frame(now) {
     const workStart = performance.now();
     const result = game.frame(now);
-    lapRecorder.record({ ...result, recordedAt: Date.now() });
+    const closed = lapRecorder.record({ ...result, recordedAt: Date.now() });
     const simulated = performance.now();
     timingStorage.save(result.world.timer);
     traceStorage.save(lapRecorder.lists.best);
@@ -204,6 +218,7 @@ async function start() {
       hud.update(result.world);
       renderer.draw(result.drawn, { steps, restarted });
     }
+    if (closed.length > 0) lapLists.show(lapRecorder.lists);
     // In a pause the figures stay on screen as they were, to be read.
     if (result.paused) frameMeter.gap();
     else {
