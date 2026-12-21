@@ -46,7 +46,7 @@ A horizontal eight with two round lobes joined by diagonals crossing at ground l
 
 ## Labyrinth
 
-[Drive Labyrinth](https://isghe.github.io/openslotcars/?circuit=serpentine)
+[![The Labyrinth seen from above, with the car sliding through the bottom right hairpin and its tire marks behind it](circuit-labyrinth.png)](https://isghe.github.io/openslotcars/?circuit=serpentine)
 
 A compact, asymmetric clockwise circuit with diagonals at 30 and 45 degrees, hairpins, and fifteen bends of different angles and radii, all with a center radius of at least 0.20 m. An extra infield detour fills the space between the finish straight and the diagonal without increasing the footprint. A lap is 8.30 m long.
 
