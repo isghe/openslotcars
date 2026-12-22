@@ -25,6 +25,11 @@ export function createTelemetryPanel(document, { button } = {}) {
     chosen: byId(`${name}-chosen`),
     reference: byId(`${name}-reference`),
   });
+  const box = (name) => ({
+    box: byId(`${name}-box`),
+    cursor: byId(`${name}-cursor`),
+    readout: byId(`${name}-readout`),
+  });
   const chart = createLapChart({
     figure: byId('lap-chart'),
     hint: byId('lap-chart-hint'),
@@ -40,6 +45,7 @@ export function createTelemetryPanel(document, { button } = {}) {
     throttle: quantity('throttle'),
     gap: quantity('gap'),
     gapSpeed: quantity('gap-speed'),
+    boxes: { speed: box('speed'), throttle: box('throttle'), gap: box('gap') },
   });
   return createLapLists({
     chart,

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { HEIGHT, WIDTH, lapChart, lapGap } from '../src/core/lapChart.js';
+import { HEIGHT, WIDTH, lapChart, lapGap, lapValues } from '../src/core/lapChart.js';
 import { createLapChart } from '../src/ui/lapChart.js';
 
 // A lap of 4 m driven at constant speed, sampled every second.
@@ -126,19 +126,43 @@ test('without a reference there is no second line and no title for it', () => {
   assert.equal(data.speed.reference, '');
 });
 
+test('the values at a distance are those of the drawn lines', () => {
+  const chosen = { ...steady(2, 0.8), speed: [800, 1000, 600, 800, 800], throttle: [0, 100, 50, 50, 50] };
+  const values = lapValues(chosen, steady(1, 1), 4, 0.8);
+  // Half way between the samples at 0.4 m and 1.2 m.
+  near(values.chosen.speed, 0.9);
+  near(values.chosen.throttle, 50);
+  near(values.reference.speed, 1);
+  near(values.gap, 0.2);
+  // Before the first sample and after the last one the value is theirs.
+  near(lapValues(chosen, undefined, 4, 0).chosen.speed, 0.8);
+  near(lapValues(chosen, undefined, 4, 4).chosen.speed, 0.8);
+});
+
+test('a lap drawn alone has no other values and no gap', () => {
+  const fastest = steady(1, 1);
+  const values = lapValues(fastest, fastest, 4, 2);
+  assert.deepEqual([values.reference, values.gap], [null, null]);
+});
+
 function elements() {
   const node = () => ({
     hidden: false,
     textContent: '',
     attributes: {},
+    listeners: {},
     setAttribute(name, value) { this.attributes[name] = value; },
+    addEventListener(type, listener) { this.listeners[type] = listener; },
+    getBoundingClientRect: () => ({ left: 100, width: 200 }),
   });
+  const box = () => ({ box: node(), cursor: node(), readout: node() });
   const quantity = (reference = true) => ({
     top: node(), middle: node(), bottom: node(), chosen: node(), reference: reference ? node() : null,
   });
   return {
     figure: node(), hint: node(), title: node(), referenceTitle: node(), referenceKey: node(),
     length: node(),
+    boxes: { speed: box(), throttle: box(), gap: box() },
     stops: { chosen: Array.from({ length: 8 }, node), reference: Array.from({ length: 8 }, node) },
     speed: quantity(), throttle: quantity(), gap: quantity(false), gapSpeed: quantity(),
   };
@@ -174,4 +198,31 @@ test('the page shows the chart, or the hint, or neither', () => {
   assert.equal(page.speed.reference.attributes.points, '');
   assert.equal(page.gapSpeed.reference.attributes.points, '');
   assert.equal(page.gap.chosen.attributes.points, '');
+});
+
+test('a pointer on one box marks the same distance in all of them', () => {
+  const page = elements();
+  const chart = createLapChart(page);
+  const fastest = steady(1, 1);
+  const chosen = steady(2, 0.8);
+  chart.show({ chosen, reference: fastest, laneLength: 4 });
+  const { speed, throttle, gap } = page.boxes;
+  // Three quarters along the box.
+  throttle.box.listeners.pointermove({ clientX: 250, pointerType: 'mouse' });
+  assert.equal(speed.readout.textContent, '3.00 m: chosen 0.80, fastest 1.00 m/s');
+  assert.equal(throttle.readout.textContent, '3.00 m: chosen 50, fastest 50%');
+  assert.equal(gap.readout.textContent, '3.00 m: gap +0.750 s, chosen 0.80, fastest 1.00 m/s');
+  for (const { cursor } of Object.values(page.boxes)) {
+    assert.deepEqual([cursor.attributes.visibility, cursor.attributes.x1], ['visible', '750.0']);
+  }
+  // Another lap under the same pointer; the fastest one has nothing to compare.
+  chart.show({ chosen: fastest, reference: fastest, laneLength: 4 });
+  assert.equal(speed.readout.textContent, '3.00 m: chosen 1.00 m/s');
+  assert.equal(gap.readout.textContent, '3.00 m: chosen 1.00 m/s');
+  // A lifted finger leaves the values, a mouse that goes away removes them.
+  speed.box.listeners.pointerleave({ pointerType: 'touch' });
+  assert.notEqual(speed.readout.textContent, '');
+  speed.box.listeners.pointerleave({ pointerType: 'mouse' });
+  assert.equal(speed.readout.textContent, '');
+  assert.equal(gap.cursor.attributes.visibility, 'hidden');
 });

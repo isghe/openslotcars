@@ -127,31 +127,37 @@
             </figcaption>
             <p class="plot-name">Sector colors: purple, the record; green, faster than the other line; yellow, otherwise. On a tie the earlier lap wins.</p>
             <p class="plot-name">Speed (m/s)</p>
+            <p id="speed-readout" class="plot-readout"></p>
             <div class="plot">
               <div class="plot-scale"><span id="speed-top"></span><span id="speed-middle"></span><span id="speed-bottom"></span></div>
-              <svg viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="Speed (m/s) along the lap">
+              <svg id="speed-box" viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="Speed (m/s) along the lap">
                 <path class="plot-grid" d="M0 0H1000M0 50H1000M0 100H1000M0 0V100M250 0V100M500 0V100M750 0V100M1000 0V100"/>
                 <polyline id="speed-chosen" class="plot-chosen" stroke="url(#chart-chosen-colors)"/>
                 <polyline id="speed-reference" class="plot-reference" stroke="url(#chart-reference-colors)"/>
+                <line id="speed-cursor" class="plot-cursor" y1="0" y2="100" visibility="hidden"/>
               </svg>
             </div>
             <p class="plot-name">Throttle (%)</p>
+            <p id="throttle-readout" class="plot-readout"></p>
             <div class="plot">
               <div class="plot-scale"><span id="throttle-top"></span><span id="throttle-middle"></span><span id="throttle-bottom"></span></div>
-              <svg viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="Throttle (%) along the lap">
+              <svg id="throttle-box" viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="Throttle (%) along the lap">
                 <path class="plot-grid" d="M0 0H1000M0 50H1000M0 100H1000M0 0V100M250 0V100M500 0V100M750 0V100M1000 0V100"/>
                 <polyline id="throttle-chosen" class="plot-chosen" stroke="url(#chart-chosen-colors)"/>
                 <polyline id="throttle-reference" class="plot-reference" stroke="url(#chart-reference-colors)"/>
+                <line id="throttle-cursor" class="plot-cursor" y1="0" y2="100" visibility="hidden"/>
               </svg>
             </div>
             <p class="plot-name"><span class="line-key line-key-gap" aria-hidden="true"></span>Gap to the fastest lap (left, s, above zero is behind), with the speeds (right, m/s)</p>
+            <p id="gap-readout" class="plot-readout"></p>
             <div class="plot">
               <div class="plot-scale"><span id="gap-top"></span><span id="gap-middle"></span><span id="gap-bottom"></span></div>
-              <svg viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="Gap to the fastest lap and speeds along the lap">
+              <svg id="gap-box" viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="Gap to the fastest lap and speeds along the lap">
                 <path class="plot-grid" d="M0 0H1000M0 50H1000M0 100H1000M0 0V100M250 0V100M500 0V100M750 0V100M1000 0V100"/>
                 <polyline id="gap-speed-chosen" class="plot-chosen" stroke="url(#chart-chosen-colors)"/>
                 <polyline id="gap-speed-reference" class="plot-reference" stroke="url(#chart-reference-colors)"/>
                 <polyline id="gap-chosen" class="plot-gap"/>
+                <line id="gap-cursor" class="plot-cursor" y1="0" y2="100" visibility="hidden"/>
               </svg>
               <div class="plot-scale plot-scale-right"><span id="gap-speed-top"></span><span id="gap-speed-middle"></span><span id="gap-speed-bottom"></span></div>
             </div>

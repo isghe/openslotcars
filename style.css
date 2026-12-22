@@ -365,6 +365,29 @@ kbd {
   fill: none;
 }
 
+/* A finger dragged along a box reads it; up and down still scrolls the page. */
+.plot svg {
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* The line is kept when empty, so the boxes do not move under the pointer. */
+.plot-readout {
+  height: 1.5em;
+  margin: 0 40px 4px 48px;
+  overflow: hidden;
+  white-space: nowrap;
+  line-height: 1.5;
+}
+
+.plot-cursor {
+  stroke: var(--page-muted);
+  stroke-width: 1;
+  pointer-events: none;
+}
+
 /* The box is stretched to the page: the strokes must keep their width. */
 .plot svg * {
   vector-effect: non-scaling-stroke;
@@ -462,6 +485,18 @@ kbd {
 
 /* On a narrow screen the four sectors take a second line of each row. */
 @media (max-width: 600px) {
+  /* The values need the width of the scales too. */
+  .plot-readout {
+    margin-right: 0;
+    margin-left: 0;
+  }
+
+  /* The longest one takes two lines, both kept when empty. */
+  #gap-readout {
+    height: 3em;
+    white-space: normal;
+  }
+
   .lap-table,
   .lap-table caption,
   .lap-table thead,

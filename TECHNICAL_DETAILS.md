@@ -154,6 +154,11 @@ listed (dashed line). The third box is the gap between them at each distance
 over the two speeds again (scale on the right). Vertical lines mark the
 sectors. The fastest lap itself is drawn alone.
 
+A pointer over a box, or a finger dragged along it, marks the same distance in
+all three, and the values there are written above each box. They are read on
+the drawn lines, so between two samples they are interpolated. The values go
+when the mouse leaves; after a touch they stay.
+
 Each sector of a line takes a color, in lighter shades on the dashed line:
 
 - **purple**: the lap set the record of that sector;

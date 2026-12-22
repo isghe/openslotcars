@@ -104,6 +104,34 @@ function describe(trace) {
   return `lap ${trace.number}, ${formatLapTime(trace.time)}`;
 }
 
+/** Value at a distance on a line of `[metres, value]`, flat beyond its ends. */
+function valueAt(pairs, at) {
+  const after = pairs.findIndex(([distance]) => distance >= at);
+  if (after === 0) return pairs[0][1];
+  if (after < 0) return pairs.at(-1)[1];
+  const [from, low] = pairs[after - 1];
+  const [to, high] = pairs[after];
+  return low + ((at - from) / (to - from)) * (high - low);
+}
+
+/**
+ * The values of the chart at one distance, as its lines show them: speed in
+ * m/s, throttle in percent and gap in seconds. The other lap and the gap are
+ * `null` when the chosen lap is drawn alone.
+ */
+export function lapValues(chosen, reference, laneLength, distance) {
+  const other = reference === chosen ? undefined : reference;
+  const read = (trace) => ({
+    speed: valueAt(samples(trace, 'speed', 1000), distance),
+    throttle: valueAt(samples(trace, 'throttle', 1), distance),
+  });
+  return {
+    chosen: read(chosen),
+    reference: other ? read(other) : null,
+    gap: other ? valueAt(lapGap(chosen, other, laneLength), distance) : null,
+  };
+}
+
 /**
  * @param {object} chosen The trace to show.
  * @param {object|undefined} reference The fastest trace listed; it can be the
