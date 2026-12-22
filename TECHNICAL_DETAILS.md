@@ -294,6 +294,19 @@ No JavaScript definition, build step or application server is required.
   radii of 0.35 m and 0.45 m.
 - **Speedway:** four quarter circles of radius 0.40 m, two 2 m straights and
   two 1 m side straights, with the finish halfway along the main straight.
+- **Speedway Infield:** driven clockwise, 29 pieces from `(0, 0)` heading east.
+  The four outer corners are the quarter circles of radius 0.40 m of the
+  Speedway, so the outline is the same (2.8 m by 1.8 m on the center line),
+  and the finish splits the 2 m main straight into two 1 m parts. The 2 m back
+  straight is replaced, from `(0.95, -1.8)` to `(-0.85, -1.8)`, by an infield of
+  ten quarter circles of radius 0.20 m (five to the right and five to the left)
+  joined by short straights: a long horizontal hairpin in the upper infield and
+  a smaller detour at the bottom left. In all there are 8.8 m of straights,
+  four quarter circles of radius 0.40 m (1.6 m of radius) and ten of radius
+  0.20 m (2 m of radius); nine turns are to the right and five to the left, so
+  the net turning is `-2 * PI`. The lanes are 14.141 m (inner,
+  `8.8 + 1.7 * PI`) and 14.769 m (outer, `8.8 + 1.9 * PI`); the smallest lane
+  radius is 0.15 m.
 - **Chicane:** the S-bend has two opposite 135 degree arcs of radius 0.20 m.
   Its sideways displacement is `2 * 0.2 * (1 + sqrt(1/2))`, about 0.68 m,
   and its forward displacement is `2 * 0.2 * sqrt(1/2)`, about 0.28 m.
@@ -318,6 +331,36 @@ No JavaScript definition, build step or application server is required.
   trims its radius from both adjacent sides. In travel order the radii are
   1.2, 0.35, 0.50, 0.30, 0.35 and 0.40 m; only the fourth curve turns left.
   The finish splits the 2.4 m main straight into 1.6 m before and 0.8 m after it.
+- **Labyrinth** (identifier `serpentine`): a compact clockwise circuit with 31
+  pieces, from `(0.4, 0)` heading east, with 0.35 m of straight before the
+  finish and 0.375 m after it. It is built from a polygon whose corners are
+  rounded by circular fillets: the polygon perimeter is 9.5639 m, the corner
+  tangencies take away 5.0243 m and the fillets add 4.0736 m, so the center
+  line is 8.6132 m. There are fifteen bends of center radius 0.20 to 0.24 m
+  (never less than 0.20 m) and of angles of 30, 45, 75 and 90 degrees, joined
+  by straights that include diagonals at 30 and 45 degrees. An infield detour
+  uses the empty area between the finish straight and the diagonal, so the
+  footprint stays small: 2.48 m by 1.33 m on the center line, within 2.8 m by
+  1.54 m with the track. The net turning is `-2 * PI`, so the lanes are
+  8.299 m (inner) and 8.927 m (outer); the smallest lane radius is 0.15 m.
+- **Interlagos Circuit:** 32 pieces, 16 straights (19.868 m) and 16 arcs
+  (12.172 m along the center line), driven counterclockwise: 11 left and 5
+  right turns add up to `+2 * PI`. The finish is on the first straight, at
+  `(0, 0)`, heading -146 degrees (-2.5482 rad), so that the long back straight
+  (piece 4, 4.231 m) lies along the x axis, at the bottom of the plan, heading
+  east. Center radii run from 0.20 m to 0.75 m; the four hairpins (146 to 181
+  degrees) have radii of 0.20 to 0.21 m, and the first two curves, after the
+  finish, have radii of 0.45 m (70 degrees) and 0.70 m (76 degrees). Two
+  straights absorb the sizes of the curves so that the circuit closes (the
+  first, 1.484 m, and the second, 0.609 m); their lengths come from solving
+  the closure, not from the plan. The lanes are at +/-0.05 m, and the circuit declares
+  `"singleLane": true`: the track is drawn around the inner lane, the slot
+  of the car, so the slot is the middle of the surface. The lanes are
+  31.726 m (inner) and 32.355 m (outer). The drawn track measures 5.59 m by
+  3.39 m, and far sections keep at least 0.044 m between the surfaces
+  (0.020 m between the edges), measured on the inner lane; the nominal axis
+  alone would give 0.123 m, which is not what is drawn. The smallest lane
+  radius is 0.15 m, as in Speedway Infield, Chicane and Labyrinth.
 
 The geometry regression fixture records lane lengths, piece endpoints and lane
 poses captured before moving the definitions to JSON. Separate tests retain
