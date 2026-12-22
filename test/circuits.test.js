@@ -80,10 +80,10 @@ test('the definition cannot be modified by accident, at any level', () => {
 // radius 0.2 m.
 const S_SHIFT = 2 * 0.2 * (1 + Math.SQRT1_2);
 const TILT = Math.asin(0.2);
-// Grand Prix: 20.295 m of straights and 11.545 m of arcs along the center line, added up from its
+// Grand Prix: 19.868 m of straights and 12.172 m of arcs along the center line, added up from its
 // definition (32 pieces). The net turning of 2 * PI, counterclockwise, makes the inner lane
 // 0.05 * 2 * PI shorter than the center line and the outer one longer by the same amount.
-const GP_CENTER = 20.295087070042516 + 11.545353001942493;
+const GP_CENTER = 19.868335148014545 + 12.172275269258856;
 const STRAIGHT = Math.sqrt(1.5 ** 2 - 0.3 ** 2);
 
 // Expected lane lengths, worked out by hand from the pieces of each circuit.
@@ -258,11 +258,11 @@ test('Grand Prix is a counterclockwise road course with a long straight, hairpin
   const hairpins = curves.filter(piece => Math.abs(piece.angle) > 140 * Math.PI / 180 && piece.radius < 0.25);
   assert.ok(hairpins.length >= 4, `hairpins ${hairpins.length}`);
   assert.ok(curves.every(piece => piece.radius >= 0.2 - EPSILON));
-  // The circuit fits in 5.6 x 4.6 m, and sections far apart along the lane keep a gap of at least 0.1 m.
+  // The circuit fits in 5.7 x 4.6 m, and sections far apart along the lane keep a gap of at least 0.1 m.
   const center = createLane(buildCircuit(definition).track, 0);
   const points = center.sample(center.length / Math.ceil(center.length / 0.02));
   const span = axis => Math.max(...points.map(p => p[axis])) - Math.min(...points.map(p => p[axis]));
-  assert.ok(span('x') + definition.trackWidth <= 5.6 && span('y') + definition.trackWidth <= 4.6);
+  assert.ok(span('x') + definition.trackWidth <= 5.7 && span('y') + definition.trackWidth <= 4.6);
   for (let i = 0; i < points.length; i += 2) {
     for (let j = i + 1; j < points.length; j += 2) {
       const along = points[j].s - points[i].s;

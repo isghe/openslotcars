@@ -4,20 +4,20 @@
   "pieces": [
     {
       "type": "straight",
-      "length": 1.42
+      "length": 1.4837714060897764
     },
     {
       "type": "curve",
-      "radius": 0.23,
+      "radius": 0.45,
       "angle": 1.2217304763960306
     },
     {
       "type": "straight",
-      "length": 1.1
+      "length": 0.6094766718822611
     },
     {
       "type": "curve",
-      "radius": 0.43,
+      "radius": 0.7,
       "angle": 1.3264502315156905
     },
     {

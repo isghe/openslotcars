@@ -54,6 +54,6 @@ A compact, asymmetric clockwise circuit with diagonals at 30 and 45 degrees, hai
 
 [![The Grand Prix seen from above, with the yellow car sliding out of the wide right curve at the bottom left and its tire marks behind it](circuit-grand-prix.png)](https://isghe.github.io/openslotcars/?circuit=grand-prix)
 
-A long counterclockwise road course inspired by a classic 1970s layout: a fast outer loop with diagonal straights and a 4.2 m back straight along the bottom, and a twisting infield inside it with a horseshoe, tight left and right hairpins, a small hump and a fast dive. It is drawn with a single slot, the one the car runs in. A lap is 31.53 m long.
+A long counterclockwise road course inspired by a classic 1970s layout: a fast outer loop with diagonal straights and a 4.2 m back straight along the bottom, and a twisting infield inside it with a horseshoe, tight left and right hairpins, a small hump and a fast dive. It is drawn with a single slot, the one the car runs in. A lap is 31.73 m long.
 
 [Back to the README](../README.md)
