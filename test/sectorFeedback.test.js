@@ -39,7 +39,8 @@ for (const definition of CIRCUITS) {
     };
     assert.deepEqual(draw(), { green: 0, purple: 0, yellow: 0 });
     for (let boundary = 0; boundary <= 4; boundary += 1) {
-      const distance = context.laneLength * boundary / 4;
+      // A hair past the boundary: dividing by a quarter of the lane length can round a point exactly on it down.
+      const distance = context.laneLength * boundary / 4 + 1e-12;
       ({ timer } = advanceTimer(timer, {
         previousTime, dt: 1, previousDistance, distance, laneLength: context.laneLength,
       }));

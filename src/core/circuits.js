@@ -13,8 +13,9 @@ function fields(value, keys, path, optional = []) {
 /** Validates and copies JSON data into a deeply frozen definition. */
 export function parseCircuitDefinition(value, constants = {}) {
   const finite = (number, path) => resolveNumber(number, constants, path);
-  fields(value, ['id', 'name', 'pieces', 'start', 'trackWidth', 'lanes'], 'circuit', ['topology']);
+  fields(value, ['id', 'name', 'pieces', 'start', 'trackWidth', 'lanes'], 'circuit', ['topology', 'singleLane']);
   const figureEight = value.topology === 'figure-eight';
+  if (Object.hasOwn(value, 'singleLane') && value.singleLane !== true) throw new TypeError('singleLane: expected true');
   if (Object.hasOwn(value, 'topology') && !figureEight) throw new TypeError('topology: expected figure-eight');
   if (typeof value.id !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value.id)) throw new TypeError('id: invalid identifier');
   const path = value.id;
@@ -49,13 +50,16 @@ export function parseCircuitDefinition(value, constants = {}) {
   if (pieces[0].type !== 'straight' || pieces.at(-1).type !== 'straight') throw new RangeError(`${path}.pieces: finish line must be on a straight`);
   const turns = pieces.filter(piece => piece.type === 'curve');
   const mixed = turns.some(piece => piece.angle > 0) && turns.some(piece => piece.angle < 0);
-  const direction = mixed ? -1 : 1;
+  const netTurn = turns.reduce((sum, piece) => sum + piece.angle, 0);
+  // A figure eight starts with a clockwise lobe. Curves that all turn the same way make a counterclockwise
+  // circuit; a mix of left and right turns runs the way it turns overall.
+  const direction = figureEight ? -1 : mixed ? Math.sign(netTurn) : 1;
   const expectedTurn = figureEight ? 0 : direction * 2 * Math.PI;
   if ((figureEight && (!mixed || turns[0]?.angle >= 0))
-    || Math.abs(turns.reduce((sum, piece) => sum + piece.angle, 0) - expectedTurn) > 1e-9
+    || direction === 0 || Math.abs(netTurn - expectedTurn) > 1e-9
     || Math.sign(lanes.inner) !== direction || Math.sign(lanes.outer) !== -direction) throw new RangeError(`${path}: violates circuit direction rule`);
   const definition = Object.freeze({ id: value.id, name: value.name, pieces, start, trackWidth: width, lanes,
-    ...(figureEight ? { topology: 'figure-eight' } : {}) });
+    ...(figureEight ? { topology: 'figure-eight' } : {}), ...(value.singleLane ? { singleLane: true } : {}) });
   try {
     const built = buildCircuit(definition);
     const difference = built.lanes.inner.length - built.lanes.outer.length;
@@ -91,5 +95,6 @@ export function buildCircuit(definition) {
   const track = createTrack([...definition.pieces], { ...definition.start });
   const lanes = {};
   for (const [name, offset] of Object.entries(definition.lanes)) lanes[name] = createLane(track, offset);
-  return { id: definition.id, name: definition.name, trackWidth: definition.trackWidth, track, lanes };
+  return { id: definition.id, name: definition.name, trackWidth: definition.trackWidth, track, lanes,
+    ...(definition.singleLane ? { singleLane: true } : {}) };
 }

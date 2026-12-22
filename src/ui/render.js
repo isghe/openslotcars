@@ -100,7 +100,7 @@ const CURB_BLOCK_LENGTH = 0.20;
 /**
  * Creates a renderer for a circuit.
  * @param {HTMLCanvasElement} canvas Canvas to draw on.
- * @param {{track: object, trackWidth: number, lanes: Object<string, object>}} circuit
+ * @param {{track: object, trackWidth: number, lanes: Object<string, object>, singleLane?: boolean}} circuit
  * @param {object} context Simulation context (see `createContext`).
  * @param {{curveMarkers?: boolean, curbs?: boolean, sectorFeedback?: boolean}} options Initial display options.
  */
@@ -115,7 +115,9 @@ export function createRenderer(canvas, circuit, context, {
 
   const centerLane = createLane(circuit.track, 0);
   const centerPoints = centerLane.sample(SAMPLE_SPACING);
-  const lanePoints = Object.values(circuit.lanes).map((lane) => lane.sample(SAMPLE_SPACING));
+  // A single-lane circuit shows only the slot the car runs in.
+  const slotLanes = circuit.singleLane ? [context.lane] : Object.values(circuit.lanes);
+  const lanePoints = slotLanes.map((lane) => lane.sample(SAMPLE_SPACING));
   const finish = centerLane.poseAt(0);
   // Time and place the boundaries along the driven lane, including curves.
   const sectorEnds = Array.from({ length: SECTOR_COUNT }, (_, index) => {
