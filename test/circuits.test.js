@@ -80,10 +80,10 @@ test('the definition cannot be modified by accident, at any level', () => {
 // radius 0.2 m.
 const S_SHIFT = 2 * 0.2 * (1 + Math.SQRT1_2);
 const TILT = Math.asin(0.2);
-// Interlagos Circuit: 19.868 m of straights and 12.172 m of arcs along the center line, added up from its
-// definition (32 pieces). The net turning of 2 * PI, counterclockwise, makes the inner lane
+// Interlagos Circuit: 19.685 m of straights and 12.347 m of arcs along the center line, added up from its
+// definition (34 pieces). The net turning of 2 * PI, counterclockwise, makes the inner lane
 // 0.05 * 2 * PI shorter than the center line and the outer one longer by the same amount.
-const GP_CENTER = 19.868335148014545 + 12.172275269258856;
+const GP_CENTER = 19.68526191784487 + 12.346808194458289;
 const STRAIGHT = Math.sqrt(1.5 ** 2 - 0.3 ** 2);
 
 // Expected lane lengths, worked out by hand from the pieces of each circuit.
@@ -241,7 +241,7 @@ test('Labyrinth has varied bends, 30 and 45 degree diagonals and room between se
 test('Interlagos Circuit is a counterclockwise road course with a long straight, hairpins and a tight infield', () => {
   const definition = circuitById('interlagos-circuit');
   const { pieces } = buildCircuit(definition).track;
-  assert.equal(pieces.length, 32);
+  assert.equal(pieces.length, 34);
   const curves = pieces.filter(piece => piece.type === 'curve');
   // Left and right turns, driven counterclockwise: the inner lane is on the left.
   assert.ok(curves.filter(piece => piece.angle < 0).length >= 5);

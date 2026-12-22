@@ -31,7 +31,7 @@
     },
     {
       "type": "straight",
-      "length": 0.35
+      "length": 0.32583263992521627
     },
     {
       "type": "curve",
@@ -40,12 +40,21 @@
     },
     {
       "type": "straight",
-      "length": 2.59
+      "length": 2.4
+    },
+    {
+      "type": "curve",
+      "radius": 0.8,
+      "angle": -0.17453292519943295
+    },
+    {
+      "type": "straight",
+      "length": 0.05
     },
     {
       "type": "curve",
       "radius": 0.2,
-      "angle": 3.1590459461097367
+      "angle": 3.3335788713091694
     },
     {
       "type": "straight",
@@ -76,7 +85,7 @@
     },
     {
       "type": "straight",
-      "length": 0.67
+      "length": 0.6510941299051034
     },
     {
       "type": "curve",
