@@ -18,7 +18,7 @@ A rounded rectangle: four corners instead of two half circles, and two short sid
 
 [![The Speedway Infield seen from above, with the car sliding through the top right corner and its tire marks behind it](circuit-speedway-infield.png)](https://isghe.github.io/openslotcars/?circuit=speedway-infield)
 
-The longest circuit. A Speedway variant driven clockwise, with a long horizontal hairpin inside the rectangle and a smaller detour at the bottom left. A lap is 14.14 m long.
+A Speedway variant driven clockwise, with a long horizontal hairpin inside the rectangle and a smaller detour at the bottom left. A lap is 14.14 m long.
 
 ## Chicane
 
@@ -54,6 +54,6 @@ A compact, asymmetric clockwise circuit with diagonals at 30 and 45 degrees, hai
 
 [![The Interlagos Circuit seen from above, with the yellow car sliding through the wide right curve at the left and its tire marks behind it](circuit-interlagos-circuit.png)](https://isghe.github.io/openslotcars/?circuit=interlagos-circuit)
 
-A long counterclockwise road course inspired by a classic 1970s layout: a fast outer loop with diagonal straights and a 4.2 m back straight along the bottom, and a twisting infield inside it with a horseshoe, tight left and right hairpins, a small hump and a fast dive. It is drawn with a single slot, the one the car runs in. A lap is 31.73 m long.
+A long counterclockwise road course inspired by a classic 1970s layout: a fast outer loop with diagonal straights and a 4.2 m back straight along the bottom, and a twisting infield inside it with a horseshoe, tight left and right hairpins and a quick right-left flick. It is drawn with a single slot, the one the car runs in. A lap is 31.73 m long.
 
 [Back to the README](../README.md)

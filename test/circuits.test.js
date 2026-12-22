@@ -258,17 +258,19 @@ test('Interlagos Circuit is a counterclockwise road course with a long straight,
   const hairpins = curves.filter(piece => Math.abs(piece.angle) > 140 * Math.PI / 180 && piece.radius < 0.25);
   assert.ok(hairpins.length >= 4, `hairpins ${hairpins.length}`);
   assert.ok(curves.every(piece => piece.radius >= 0.2 - EPSILON));
-  // The circuit fits in 5.7 x 4.6 m, and sections far apart along the lane keep a gap of at least 0.1 m.
-  const center = createLane(buildCircuit(definition).track, 0);
+  // The track is drawn around the slot (the inner lane, see `singleLane`), so the footprint and the gaps are
+  // measured on that lane: the circuit fits in 5.6 x 4.6 m, and sections far apart along the lane keep a gap of
+  // at least 0.04 m between the drawn surfaces (the nominal axis alone would give 0.12 m, but it is not drawn).
+  const center = createLane(buildCircuit(definition).track, definition.lanes.inner);
   const points = center.sample(center.length / Math.ceil(center.length / 0.02));
   const span = axis => Math.max(...points.map(p => p[axis])) - Math.min(...points.map(p => p[axis]));
-  assert.ok(span('x') + definition.trackWidth <= 5.7 && span('y') + definition.trackWidth <= 4.6);
+  assert.ok(span('x') + definition.trackWidth <= 5.6 && span('y') + definition.trackWidth <= 4.6);
   for (let i = 0; i < points.length; i += 2) {
     for (let j = i + 1; j < points.length; j += 2) {
       const along = points[j].s - points[i].s;
       if (Math.min(along, center.length - along) < 1) continue;
       assert.ok(Math.hypot(points[i].x - points[j].x, points[i].y - points[j].y)
-        > definition.trackWidth + 0.1, `sections too close at samples ${i}, ${j}`);
+        > definition.trackWidth + 0.04, `sections too close at samples ${i}, ${j}`);
     }
   }
 });

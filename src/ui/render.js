@@ -85,7 +85,9 @@ const SECTOR_MARK_SIZE = 0.024;
 const SECTOR_MARK_GAP = 0.012;
 // The chevron after the finish line that shows the direction of travel. It is
 // narrower than the distance between the slots (0.10 m), so it does not cover
-// them, and it starts beyond the checkered line (which ends at 0.016 m).
+// them, and it starts beyond the checkered line (which ends at 0.016 m). On a
+// circuit drawn with a single slot the slot is the middle of the track, and the
+// point of the chevron, 0.09 m after the line, falls on it.
 const DIRECTION_MARK_START = 0.05;
 const DIRECTION_MARK_DEPTH = 0.04;
 const DIRECTION_MARK_HALF_HEIGHT = 0.03;
