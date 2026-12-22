@@ -325,9 +325,9 @@ No JavaScript definition, build step or application server is required.
   `sqrt(1.5 ** 2 - (0.6 - 0.3) ** 2)`. The hairpin turns through
   `PI - 2 * tilt`, the wide curve through `PI + 2 * tilt`; the finish splits
   one tangent equally.
-- **Club:** a rounded 4 m by 3 m L, traversed clockwise. Before rounding,
-  vertices are `(0,0)`, `(4,0)`, `(4,1.5)`, `(1.5,1.5)`, `(1.5,3)`, `(0,3)`,
-  translated by -2 m in x to place the finish at `(0,0)`. Each quarter circle
+- **Club:** a rounded 4 m by 2.4 m L, traversed clockwise. Before rounding, the
+  vertices in travel order are `(-2,0)`, `(-2,2.4)`, `(-0.5,2.4)`, `(-0.5,0.9)`,
+  `(2,0.9)` and `(2,0)`, and the finish is at `(0,0)`, heading west. Each quarter circle
   trims its radius from both adjacent sides. In travel order the radii are
   1.2, 0.35, 0.50, 0.30, 0.35 and 0.40 m; only the fourth curve turns left.
   The finish splits the 2.4 m main straight into 1.6 m before and 0.8 m after it.
@@ -340,15 +340,16 @@ No JavaScript definition, build step or application server is required.
   (never less than 0.20 m) and of angles of 30, 45, 75 and 90 degrees, joined
   by straights that include diagonals at 30 and 45 degrees. An infield detour
   uses the empty area between the finish straight and the diagonal, so the
-  footprint stays small: 2.48 m by 1.33 m on the center line, within 2.8 m by
+  footprint stays small: 2.48 m by 1.32 m on the center line, within 2.8 m by
   1.54 m with the track. The net turning is `-2 * PI`, so the lanes are
   8.299 m (inner) and 8.927 m (outer); the smallest lane radius is 0.15 m.
 - **Interlagos Circuit:** 32 pieces, 16 straights (19.868 m) and 16 arcs
   (12.172 m along the center line), driven counterclockwise: 11 left and 5
-  right turns add up to `+2 * PI`. The finish is on the first straight, at
-  `(0, 0)`, heading -146 degrees (-2.5482 rad), so that the long back straight
-  (piece 4, 4.231 m) lies along the x axis, at the bottom of the plan, heading
-  east. Center radii run from 0.20 m to 0.75 m; the four hairpins (146 to 181
+  right turns add up to `+2 * PI`. The center line starts at `(0, 0)`, heading
+  -146 degrees (-2.5482 rad), so that the long back straight (the fifth piece,
+  4.231 m) is parallel to the x axis, at the bottom of the plan, heading east.
+  The finish line is on the slot, 5 cm to the left of that point, at about
+  `(0.028, -0.041)`. Center radii run from 0.20 m to 0.75 m; the four hairpins (146 to 181
   degrees) have radii of 0.20 to 0.21 m, and the first two curves, after the
   finish, have radii of 0.45 m (70 degrees) and 0.70 m (76 degrees). Two
   straights absorb the sizes of the curves so that the circuit closes (the
@@ -357,8 +358,8 @@ No JavaScript definition, build step or application server is required.
   `"singleLane": true`: the track is drawn around the inner lane, the slot
   of the car, so the slot is the middle of the surface. The lanes are
   31.726 m (inner) and 32.355 m (outer). The drawn track measures 5.59 m by
-  3.39 m, and far sections keep at least 0.044 m between the surfaces
-  (0.020 m between the edges), measured on the inner lane; the nominal axis
+  3.39 m, and far sections come as close as about 0.044 m between the surfaces
+  (about 0.020 m between the edges), measured on the inner lane; the nominal axis
   alone would give 0.123 m, which is not what is drawn. The smallest lane
   radius is 0.15 m, as in Speedway Infield, Chicane and Labyrinth.
 

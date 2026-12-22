@@ -36,7 +36,7 @@ A wide curve at one end and a tight hairpin at the other, joined by two straight
 
 [![The L-shaped Club circuit seen from above, with the yellow car sliding in the top left corner and its tire marks behind it](circuit-club.png)](https://isghe.github.io/openslotcars/?circuit=club)
 
-A rounded L driven clockwise, with a wide first curve, five right turns of different radii and a left turn in the inside corner. A lap is 11.16 m long.
+A rounded L driven clockwise, with a wide first curve, five right turns of radii between 0.35 m and 1.2 m and a left turn in the inside corner. A lap is 11.16 m long.
 
 ## Infinite Loop
 
@@ -52,7 +52,7 @@ A compact, asymmetric clockwise circuit with diagonals at 30 and 45 degrees, hai
 
 ## Interlagos Circuit
 
-[![The Interlagos Circuit seen from above, with the yellow car sliding through the wide right curve at the left and its tire marks behind it](circuit-interlagos-circuit.png)](https://isghe.github.io/openslotcars/?circuit=interlagos-circuit)
+[![The Interlagos Circuit seen from above, with the yellow car sliding out of the wide right curve at the left and its tire marks behind it](circuit-interlagos-circuit.png)](https://isghe.github.io/openslotcars/?circuit=interlagos-circuit)
 
 A long counterclockwise road course inspired by a classic 1970s layout: a fast outer loop with diagonal straights and a 4.2 m back straight along the bottom, and a twisting infield inside it with a horseshoe, tight left and right hairpins and a quick right-left flick. It is drawn with a single slot, the one the car runs in. A lap is 31.73 m long.
 
