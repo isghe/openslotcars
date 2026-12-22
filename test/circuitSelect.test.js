@@ -60,7 +60,7 @@ test('the menu offers every circuit, in order, with its name', () => {
       ['club', 'Club'],
       ['infinite-loop', 'Infinite Loop'],
       ['serpentine', 'Labyrinth'],
-      ['grand-prix', 'Grand Prix'],
+      ['interlagos-circuit', 'Interlagos Circuit'],
     ],
   );
 });

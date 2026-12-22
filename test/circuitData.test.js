@@ -78,7 +78,7 @@ test('the zero-turn exception must be explicit and begin with a clockwise lobe',
   assert.throws(()=>parseCircuitDefinition(reversed), /direction rule/);
 });
 test('a circuit with left and right turns may run either way, following its net turning', () => {
-  const mixedCounterclockwise = CIRCUITS.find(circuit => circuit.id === 'grand-prix');
+  const mixedCounterclockwise = CIRCUITS.find(circuit => circuit.id === 'interlagos-circuit');
   assert.ok(mixedCounterclockwise.pieces.some(piece => piece.angle < 0));
   assert.doesNotThrow(() => parseCircuitDefinition(structuredClone(mixedCounterclockwise)));
   const swappedLanes = structuredClone(mixedCounterclockwise);

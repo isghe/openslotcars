@@ -50,9 +50,9 @@ A horizontal eight with two round lobes joined by diagonals crossing at ground l
 
 A compact, asymmetric clockwise circuit with diagonals at 30 and 45 degrees, hairpins, and fifteen bends of different angles and radii, all with a center radius of at least 0.20 m. An extra infield detour fills the space between the finish straight and the diagonal without increasing the footprint. A lap is 8.30 m long.
 
-## Grand Prix
+## Interlagos Circuit
 
-[![The Grand Prix seen from above, with the yellow car sliding out of the wide right curve at the bottom left and its tire marks behind it](circuit-grand-prix.png)](https://isghe.github.io/openslotcars/?circuit=grand-prix)
+[![The Interlagos Circuit seen from above, with the yellow car sliding through the wide right curve at the left and its tire marks behind it](circuit-interlagos-circuit.png)](https://isghe.github.io/openslotcars/?circuit=interlagos-circuit)
 
 A long counterclockwise road course inspired by a classic 1970s layout: a fast outer loop with diagonal straights and a 4.2 m back straight along the bottom, and a twisting infield inside it with a horseshoe, tight left and right hairpins, a small hump and a fast dive. It is drawn with a single slot, the one the car runs in. A lap is 31.73 m long.
 

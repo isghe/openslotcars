@@ -32,25 +32,25 @@ function slotsDrawn(definition) {
 }
 
 test('a single-lane circuit draws only the slot the car runs in, the others draw both', () => {
-  assert.equal(slotsDrawn(circuitById('grand-prix')), 1);
+  assert.equal(slotsDrawn(circuitById('interlagos-circuit')), 1);
   for (const definition of CIRCUITS.filter(circuit => !circuit.singleLane)) {
     assert.equal(slotsDrawn(definition), 2, definition.id);
   }
 });
 
-test('only the Grand Prix is a single-lane circuit, and the built circuit says so', () => {
-  assert.deepEqual(CIRCUITS.filter(circuit => circuit.singleLane).map(circuit => circuit.id), ['grand-prix']);
-  assert.equal(buildCircuit(circuitById('grand-prix')).singleLane, true);
+test('only the Interlagos Circuit is a single-lane circuit, and the built circuit says so', () => {
+  assert.deepEqual(CIRCUITS.filter(circuit => circuit.singleLane).map(circuit => circuit.id), ['interlagos-circuit']);
+  assert.equal(buildCircuit(circuitById('interlagos-circuit')).singleLane, true);
   assert.equal(Object.hasOwn(buildCircuit(circuitById('oval')), 'singleLane'), false);
 });
 
 test('singleLane must be exactly true, and the lanes are still both required', () => {
   for (const bad of [false, 1, 'true', null]) {
-    const raw = structuredClone(circuitById('grand-prix'));
+    const raw = structuredClone(circuitById('interlagos-circuit'));
     raw.singleLane = bad;
     assert.throws(() => parseCircuitDefinition(raw), /singleLane/, String(bad));
   }
-  const withoutOuter = structuredClone(circuitById('grand-prix'));
+  const withoutOuter = structuredClone(circuitById('interlagos-circuit'));
   delete withoutOuter.lanes.outer;
   assert.throws(() => parseCircuitDefinition(withoutOuter), /lanes/);
 });
@@ -81,7 +81,7 @@ function pathsByColor(definition) {
 }
 
 test('a single-lane circuit has its slot in the middle of the track, the others keep the axis', () => {
-  const single = pathsByColor(circuitById('grand-prix'));
+  const single = pathsByColor(circuitById('interlagos-circuit'));
   const [slot] = single.get(SLOT_COLOR);
   assert.deepEqual(single.get('#3a3f47')[0], slot);
   assert.deepEqual(single.get('#d9dde3')[0], slot);

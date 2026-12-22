@@ -80,7 +80,7 @@ test('the definition cannot be modified by accident, at any level', () => {
 // radius 0.2 m.
 const S_SHIFT = 2 * 0.2 * (1 + Math.SQRT1_2);
 const TILT = Math.asin(0.2);
-// Grand Prix: 19.868 m of straights and 12.172 m of arcs along the center line, added up from its
+// Interlagos Circuit: 19.868 m of straights and 12.172 m of arcs along the center line, added up from its
 // definition (32 pieces). The net turning of 2 * PI, counterclockwise, makes the inner lane
 // 0.05 * 2 * PI shorter than the center line and the outer one longer by the same amount.
 const GP_CENTER = 19.868335148014545 + 12.172275269258856;
@@ -109,7 +109,7 @@ const EXPECTED_LENGTHS = {
     inner: 5.9 + ((1 + S_SHIFT - 0.1) + 0.9) * Math.PI / 2 + 0.3 * Math.PI,
     outer: 5.9 + ((1 + S_SHIFT + 0.1) + 1.1) * Math.PI / 2 + 0.3 * Math.PI,
   },
-  'grand-prix': {
+  'interlagos-circuit': {
     inner: GP_CENTER - 0.05 * 2 * Math.PI,
     outer: GP_CENTER + 0.05 * 2 * Math.PI,
   },
@@ -122,7 +122,7 @@ const EXPECTED_LENGTHS = {
 test('the circuits are listed in order and found by identifier', () => {
   assert.deepEqual(
     CIRCUITS.map((circuit) => circuit.id),
-    ['oval', 'speedway', 'speedway-infield', 'chicane', 'teardrop', 'club', 'infinite-loop', 'serpentine', 'grand-prix'],
+    ['oval', 'speedway', 'speedway-infield', 'chicane', 'teardrop', 'club', 'infinite-loop', 'serpentine', 'interlagos-circuit'],
   );
   assert.ok(Object.isFrozen(CIRCUITS));
   for (const circuit of CIRCUITS) assert.equal(circuitById(circuit.id), circuit);
@@ -134,7 +134,7 @@ test('every circuit has its own readable name, which the built circuit keeps', (
   const names = CIRCUITS.map((circuit) => circuit.name);
   for (const name of names) assert.ok(typeof name === 'string' && name.trim() === name && name !== '');
   assert.equal(new Set(names).size, names.length);
-  assert.deepEqual(names, ['Oval', 'Speedway', 'Speedway Infield', 'Chicane', 'Teardrop', 'Club', 'Infinite Loop', 'Labyrinth', 'Grand Prix']);
+  assert.deepEqual(names, ['Oval', 'Speedway', 'Speedway Infield', 'Chicane', 'Teardrop', 'Club', 'Infinite Loop', 'Labyrinth', 'Interlagos Circuit']);
   for (const definition of CIRCUITS) {
     assert.equal(buildCircuit(definition).name, definition.name);
   }
@@ -238,8 +238,8 @@ test('Labyrinth has varied bends, 30 and 45 degree diagonals and room between se
   }
 });
 
-test('Grand Prix is a counterclockwise road course with a long straight, hairpins and a tight infield', () => {
-  const definition = circuitById('grand-prix');
+test('Interlagos Circuit is a counterclockwise road course with a long straight, hairpins and a tight infield', () => {
+  const definition = circuitById('interlagos-circuit');
   const { pieces } = buildCircuit(definition).track;
   assert.equal(pieces.length, 32);
   const curves = pieces.filter(piece => piece.type === 'curve');
