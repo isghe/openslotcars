@@ -32,7 +32,7 @@ This is a first playable prototype.
 
 **Works today**
 
-- Eight circuits, chosen from a menu: an oval, a rounded rectangle (speedway), a clockwise Speedway variant of the same outer dimensions with a horizontal infield hairpin and a smaller lower detour (Speedway Infield), an oval with an S-bend of two long, tight curves on the first straight, two half turns, the first tightening and the second widening, and a long, fast return straight (the chicane, driven clockwise), a teardrop with a hairpin and a rounded L with a wide first curve and a left turn in its reentrant corner (Club, also driven clockwise), a horizontal figure eight with a ground-level crossing, and a compact, asymmetric circuit with diagonals at 30 and 45 degrees and an infield detour (Labyrinth, also driven clockwise). Each has an inner and an outer lane (the car runs on the inner one). Choosing another circuit starts a new race. The address can choose the circuit the page opens on: `?circuit=oval`, `speedway`, `speedway-infield`, `chicane`, `teardrop`, `club`, `infinite-loop` or `serpentine` (the case and the spaces around the name do not matter; a missing or unknown name gives the oval). Choosing a circuit from the menu rewrites the argument in the address (the entry of the history is replaced, not added), so reloading the page or sharing the address brings the circuit back. Completed laps and sector records are kept separately for each circuit in browser localStorage and restored on later visits.
+- Nine circuits, chosen from a menu: an oval, a rounded rectangle (speedway), a clockwise Speedway variant of the same outer dimensions with a horizontal infield hairpin and a smaller lower detour (Speedway Infield), an oval with an S-bend of two long, tight curves on the first straight, two half turns, the first tightening and the second widening, and a long, fast return straight (the chicane, driven clockwise), a teardrop with a hairpin and a rounded L with a wide first curve and a left turn in its reentrant corner (Club, also driven clockwise), a horizontal figure eight with a ground-level crossing, and a compact, asymmetric circuit with diagonals at 30 and 45 degrees and an infield detour (Labyrinth, also driven clockwise), and a long road course inspired by a classic 1970s layout, driven counterclockwise, with a fast outer loop, diagonal straights and a twisting infield of hairpins (Interlagos Circuit, the only circuit drawn with a single slot). Each has an inner and an outer lane (the car runs on the inner one); a circuit that declares `"singleLane": true` is drawn with the slot of the inner lane only, and that slot runs along the middle of the track (the surface, the finish line, the curbs and the marks are drawn around it; the physics does not change). Choosing another circuit starts a new race. The address can choose the circuit the page opens on: `?circuit=oval`, `speedway`, `speedway-infield`, `chicane`, `teardrop`, `club`, `infinite-loop`, `serpentine` or `interlagos-circuit` (the case and the spaces around the name do not matter; a missing or unknown name gives the oval). Choosing a circuit from the menu rewrites the argument in the address (the entry of the history is replaced, not added), so reloading the page or sharing the address brings the circuit back. Completed laps and sector records are kept separately for each circuit in browser localStorage and restored on later visits.
 - One car with a throttle, motor braking, friction and air drag.
 - A car with a guide pin that follows the lane and a body that pivots about it. Going too fast in a curve makes the tail slide out, which costs speed; going much too fast turns the body so far that the car leaves the track, slides a short way, and is put back on its lane after a pause. The values of the body (distances, inertia, damping, spin-out angle) are estimates for a 1:32 car, not measurements.
 - At release, the body keeps its angular velocity. Off the track it rotates about its center of mass, independently of the distance slid, while friction slows it to rest. Rotational damping grows as sliding speed falls: torque per unit mass is `offTrackFrictionTorque / (1 + speed / offTrackRotationSpeed)`, with a low-speed torque limit of 0.32 m^2/s^2 and a half-torque speed of 1 m/s. When translational speed reaches zero, angular velocity is also set to zero and the angle stays fixed until recovery. These are calibration estimates, rather than a tire contact model. Angular deceleration is that torque divided by `bodyRadiusOfGyration` squared, so residual spin settles quickly near rest. Translation still follows the lane tangent with the existing sliding deceleration. With the sliding-body rule disabled, the point model retains its visual spin.
@@ -181,7 +181,7 @@ This runs the tests with the test runner built into Node (`node --test`). They c
 
 ## How it works
 
-- **Circuit direction**: circuits whose curves all turn the same way run counterclockwise; ordinary circuits with both left and right turns run clockwise. A figure eight explicitly declares `"topology":"figure-eight"`: its first lobe runs clockwise, the other counterclockwise, giving zero net turning and equal lane lengths.
+- **Circuit direction**: circuits whose curves all turn the same way run counterclockwise; a circuit with both left and right turns runs the way it turns overall, so it is clockwise if the net turning is to the right (the chicane, the Club) and counterclockwise if it is to the left (Interlagos Circuit). A figure eight explicitly declares `"topology":"figure-eight"`: its first lobe runs clockwise, the other counterclockwise, giving zero net turning and equal lane lengths.
 - **Geometry** (`src/core/geometry.js`): a circuit is a closed chain of straights and circular arcs. The position, the heading and the curvature of every lane are computed in closed form, and every lane has its own length.
 - **Physics** (`src/core/physics.js`): the motor pushes less as the car speeds up, and there are rolling friction and air drag. In a curve the car needs a lateral acceleration of `v² · curvature`. The guide pin stays on the lane and the body is a rigid bar hinged at the pin. The grip of the rear wheels is derived from the grip limit (`maxLateralAcceleration`): while it is enough, the tail rolls behind the pin, slightly inside the curve; above it the tail slides out gradually and the slide takes speed from the car. The car leaves the track only when the body has turned more than `maxSlipAngle` from the lane. All values are parameters with their units documented in the file.
 - **Simulation** (`src/core/simulation.js`, `src/core/stepper.js`): the world advances in fixed steps of 1/120 s, whatever the frame rate, so results are deterministic. The drawing is interpolated between two steps. The rule `tailSlide` turns the body model on, and it is on by default; with it off the car is a single point on the lane and leaves the track as soon as the grip limit is exceeded. The body model needs a step shorter than the pin-to-axle distance over the free speed of the car (about 1/62 s with the default parameters), and the simulation refuses a longer one.
@@ -294,6 +294,19 @@ No JavaScript definition, build step or application server is required.
   radii of 0.35 m and 0.45 m.
 - **Speedway:** four quarter circles of radius 0.40 m, two 2 m straights and
   two 1 m side straights, with the finish halfway along the main straight.
+- **Speedway Infield:** driven clockwise, 29 pieces from `(0, 0)` heading east.
+  The four outer corners are the quarter circles of radius 0.40 m of the
+  Speedway, so the outline is the same (2.8 m by 1.8 m on the center line),
+  and the finish splits the 2 m main straight into two 1 m parts. The 2 m back
+  straight is replaced, from `(0.95, -1.8)` to `(-0.85, -1.8)`, by an infield of
+  ten quarter circles of radius 0.20 m (five to the right and five to the left)
+  joined by short straights: a long horizontal hairpin in the upper infield and
+  a smaller detour at the bottom left. In all there are 8.8 m of straights,
+  four quarter circles of radius 0.40 m (1.6 m of radius) and ten of radius
+  0.20 m (2 m of radius); nine turns are to the right and five to the left, so
+  the net turning is `-2 * PI`. The lanes are 14.141 m (inner,
+  `8.8 + 1.7 * PI`) and 14.769 m (outer, `8.8 + 1.9 * PI`); the smallest lane
+  radius is 0.15 m.
 - **Chicane:** the S-bend has two opposite 135 degree arcs of radius 0.20 m.
   Its sideways displacement is `2 * 0.2 * (1 + sqrt(1/2))`, about 0.68 m,
   and its forward displacement is `2 * 0.2 * sqrt(1/2)`, about 0.28 m.
@@ -312,12 +325,46 @@ No JavaScript definition, build step or application server is required.
   `sqrt(1.5 ** 2 - (0.6 - 0.3) ** 2)`. The hairpin turns through
   `PI - 2 * tilt`, the wide curve through `PI + 2 * tilt`; the finish splits
   one tangent equally.
-- **Club:** a rounded 4 m by 3 m L, traversed clockwise. Before rounding,
-  vertices are `(0,0)`, `(4,0)`, `(4,1.5)`, `(1.5,1.5)`, `(1.5,3)`, `(0,3)`,
-  translated by -2 m in x to place the finish at `(0,0)`. Each quarter circle
+- **Club:** a rounded 4 m by 2.4 m L, traversed clockwise. Before rounding, the
+  vertices in travel order are `(-2,0)`, `(-2,2.4)`, `(-0.5,2.4)`, `(-0.5,0.9)`,
+  `(2,0.9)` and `(2,0)`, and the finish is at `(0,0)`, heading west. Each quarter circle
   trims its radius from both adjacent sides. In travel order the radii are
   1.2, 0.35, 0.50, 0.30, 0.35 and 0.40 m; only the fourth curve turns left.
   The finish splits the 2.4 m main straight into 1.6 m before and 0.8 m after it.
+- **Labyrinth** (identifier `serpentine`): a compact clockwise circuit with 31
+  pieces, from `(0.4, 0)` heading east, with 0.35 m of straight before the
+  finish and 0.375 m after it. It is built from a polygon whose corners are
+  rounded by circular fillets: the polygon perimeter is 9.5639 m, the corner
+  tangencies take away 5.0243 m and the fillets add 4.0736 m, so the center
+  line is 8.6132 m. There are fifteen bends of center radius 0.20 to 0.24 m
+  (never less than 0.20 m) and of angles of 30, 45, 75 and 90 degrees, joined
+  by straights that include diagonals at 30 and 45 degrees. An infield detour
+  uses the empty area between the finish straight and the diagonal, so the
+  footprint stays small: 2.48 m by 1.32 m on the center line, within 2.8 m by
+  1.54 m with the track. The net turning is `-2 * PI`, so the lanes are
+  8.299 m (inner) and 8.927 m (outer); the smallest lane radius is 0.15 m.
+- **Interlagos Circuit:** 34 pieces, 17 straights (19.685 m) and 17 arcs
+  (12.347 m along the center line), driven counterclockwise: 11 left and 6
+  right turns add up to `+2 * PI`. The center line starts at `(0, 0)`, heading
+  -146 degrees (-2.5482 rad), so that the long back straight (the fifth piece,
+  4.231 m) is parallel to the x axis, at the bottom of the plan, heading east.
+  The finish line is on the slot, 5 cm to the left of that point, at about
+  `(0.028, -0.041)`. Center radii run from 0.20 m to 0.75 m; the four hairpins (146 to 191
+  degrees) have radii of 0.20 to 0.21 m, and the first two curves, after the
+  finish, have radii of 0.45 m (70 degrees) and 0.70 m (76 degrees). Two
+  straights absorb the sizes of the curves so that the circuit closes (the
+  first, 1.484 m, and the second, 0.609 m); their lengths come from solving
+  the closure, not from the plan. A gentle right bend (radius 0.80 m, 10
+  degrees) just before the first hairpin opens it out to 191 degrees, and
+  the straights of 0.326 m and 0.651 m were shortened by a few centimeters to
+  close the circuit again. The lanes are at +/-0.05 m, and the circuit declares
+  `"singleLane": true`: the track is drawn around the inner lane, the slot
+  of the car, so the slot is the middle of the surface. The lanes are
+  31.718 m (inner) and 32.346 m (outer). The drawn track measures 5.59 m by
+  3.39 m, and far sections come as close as about 0.054 m between the surfaces
+  (about 0.030 m between the edges), measured on the inner lane; the nominal axis
+  alone would give 0.117 m, which is not what is drawn. The smallest lane
+  radius is 0.15 m, as in Speedway Infield, Chicane and Labyrinth.
 
 The geometry regression fixture records lane lengths, piece endpoints and lane
 poses captured before moving the definitions to JSON. Separate tests retain

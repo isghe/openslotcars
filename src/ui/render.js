@@ -85,7 +85,9 @@ const SECTOR_MARK_SIZE = 0.024;
 const SECTOR_MARK_GAP = 0.012;
 // The chevron after the finish line that shows the direction of travel. It is
 // narrower than the distance between the slots (0.10 m), so it does not cover
-// them, and it starts beyond the checkered line (which ends at 0.016 m).
+// them, and it starts beyond the checkered line (which ends at 0.016 m). On a
+// circuit drawn with a single slot the slot is the middle of the track, and the
+// point of the chevron, 0.09 m after the line, falls on it.
 const DIRECTION_MARK_START = 0.05;
 const DIRECTION_MARK_DEPTH = 0.04;
 const DIRECTION_MARK_HALF_HEIGHT = 0.03;
@@ -100,7 +102,7 @@ const CURB_BLOCK_LENGTH = 0.20;
 /**
  * Creates a renderer for a circuit.
  * @param {HTMLCanvasElement} canvas Canvas to draw on.
- * @param {{track: object, trackWidth: number, lanes: Object<string, object>}} circuit
+ * @param {{track: object, trackWidth: number, lanes: Object<string, object>, singleLane?: boolean}} circuit
  * @param {object} context Simulation context (see `createContext`).
  * @param {{curveMarkers?: boolean, curbs?: boolean, sectorFeedback?: boolean}} options Initial display options.
  */
@@ -114,21 +116,28 @@ export function createRenderer(canvas, circuit, context, {
   if (staticSurface === null) throw new Error('the static canvas has no 2D drawing context');
 
   const centerLane = createLane(circuit.track, 0);
-  const centerPoints = centerLane.sample(SAMPLE_SPACING);
-  const lanePoints = Object.values(circuit.lanes).map((lane) => lane.sample(SAMPLE_SPACING));
-  const finish = centerLane.poseAt(0);
-  // Time and place the boundaries along the driven lane, including curves.
-  const sectorEnds = Array.from({ length: SECTOR_COUNT }, (_, index) => {
-    const pose = context.lane.poseAt(context.laneLength * (index + 1) / SECTOR_COUNT);
-    return {
-      ...pose,
-      x: pose.x + context.lane.offset * Math.sin(pose.heading),
-      y: pose.y - context.lane.offset * Math.cos(pose.heading),
-    };
+  // A single-lane circuit shows only the slot the car runs in, and the slot is
+  // the middle of the track: the surface, the finish line and every mark are
+  // drawn around that lane instead of around the nominal axis of the pieces.
+  const slotLanes = circuit.singleLane ? [context.lane] : Object.values(circuit.lanes);
+  const axisShift = circuit.singleLane ? context.lane.offset : 0;
+  const axisLane = createLane(circuit.track, axisShift);
+  const centerPoints = axisLane.sample(SAMPLE_SPACING);
+  const lanePoints = slotLanes.map((lane) => lane.sample(SAMPLE_SPACING));
+  /** Moves a pose from the nominal axis to the middle of the drawn track. */
+  const onAxis = (pose, shift = axisShift) => ({
+    ...pose,
+    x: pose.x - shift * Math.sin(pose.heading),
+    y: pose.y + shift * Math.cos(pose.heading),
   });
+  const finish = onAxis(centerLane.poseAt(0));
+  // Time and place the boundaries along the driven lane, including curves.
+  const sectorEnds = Array.from({ length: SECTOR_COUNT }, (_, index) => (
+    onAxis(context.lane.poseAt(context.laneLength * (index + 1) / SECTOR_COUNT), axisShift - context.lane.offset)
+  ));
   const tireMarks = createTireMarks();
-  const boundaries = curveBoundaries(circuit.track);
-  const midpoints = sectionMidpoints(circuit.track);
+  const boundaries = curveBoundaries(circuit.track).map((pose) => onAxis(pose));
+  const midpoints = sectionMidpoints(circuit.track).map((pose) => onAxis(pose));
   const curbBlocks = buildCurbBlocks();
 
   /** Alternating blocks outside each curve; offsets follow its local turn. */
@@ -150,8 +159,8 @@ export function createRenderer(canvas, circuit, context, {
             for (let step = 0; step <= steps; step += 1) {
               const pose = centerLane.poseAt(distance + length * (block + step / steps) / count);
               const pointAt = (offset) => ({
-                x: pose.x - Math.sin(pose.heading) * side * offset,
-                y: pose.y + Math.cos(pose.heading) * side * offset,
+                x: pose.x - Math.sin(pose.heading) * (side * offset + axisShift),
+                y: pose.y + Math.cos(pose.heading) * (side * offset + axisShift),
               });
               inside.push(pointAt(inner));
               outside.push(pointAt(outer));

@@ -546,6 +546,8 @@ kbd {
   margin-top: 8px;
   font-size: 0.75rem;
   color: var(--page-muted);
+  /* Two lines are always reserved: with three-digit lap numbers the list wraps in a narrow tile. */
+  min-height: 3em;
 }
 
 .tile .sector-marks {

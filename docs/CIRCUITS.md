@@ -1,6 +1,6 @@
 # The circuits
 
-There are eight circuits. The car runs on the lane named inner, and the length given is that of one lap. On Infinite Loop, each lane alternates between the inside and outside of the two lobes. Each picture shows the car in a slide, with its tire marks behind it.
+There are nine circuits. The car runs on the lane named inner, and the length given is that of one lap. On Infinite Loop, each lane alternates between the inside and outside of the two lobes. Each picture shows the car in a slide, with its tire marks behind it.
 
 ## Oval
 
@@ -18,7 +18,7 @@ A rounded rectangle: four corners instead of two half circles, and two short sid
 
 [![The Speedway Infield seen from above, with the car sliding through the top right corner and its tire marks behind it](circuit-speedway-infield.png)](https://isghe.github.io/openslotcars/?circuit=speedway-infield)
 
-The longest circuit. A Speedway variant driven clockwise, with a long horizontal hairpin inside the rectangle and a smaller detour at the bottom left. A lap is 14.14 m long.
+A Speedway variant driven clockwise, with a long horizontal hairpin inside the rectangle and a smaller detour at the bottom left. A lap is 14.14 m long.
 
 ## Chicane
 
@@ -36,7 +36,7 @@ A wide curve at one end and a tight hairpin at the other, joined by two straight
 
 [![The L-shaped Club circuit seen from above, with the yellow car sliding in the top left corner and its tire marks behind it](circuit-club.png)](https://isghe.github.io/openslotcars/?circuit=club)
 
-A rounded L driven clockwise, with a wide first curve, five right turns of different radii and a left turn in the inside corner. A lap is 11.16 m long.
+A rounded L driven clockwise, with a wide first curve, five right turns of radii between 0.35 m and 1.2 m and a left turn in the inside corner. A lap is 11.16 m long.
 
 ## Infinite Loop
 
@@ -49,5 +49,11 @@ A horizontal eight with two round lobes joined by diagonals crossing at ground l
 [![The Labyrinth seen from above, with the car sliding through the bottom right hairpin and its tire marks behind it](circuit-labyrinth.png)](https://isghe.github.io/openslotcars/?circuit=serpentine)
 
 A compact, asymmetric clockwise circuit with diagonals at 30 and 45 degrees, hairpins, and fifteen bends of different angles and radii, all with a center radius of at least 0.20 m. An extra infield detour fills the space between the finish straight and the diagonal without increasing the footprint. A lap is 8.30 m long.
+
+## Interlagos Circuit
+
+[![The Interlagos Circuit seen from above, with the yellow car sliding out of the wide right curve at the left and its tire marks behind it](circuit-interlagos-circuit.png)](https://isghe.github.io/openslotcars/?circuit=interlagos-circuit)
+
+A long counterclockwise road course inspired by a classic 1970s layout: a fast outer loop with diagonal straights and a 4.2 m back straight along the bottom, and a twisting infield inside it with a horseshoe, tight left and right hairpins and a quick right-left flick. It is drawn with a single slot, the one the car runs in. A lap is 31.72 m long.
 
 [Back to the README](../README.md)

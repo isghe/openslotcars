@@ -80,6 +80,10 @@ test('the definition cannot be modified by accident, at any level', () => {
 // radius 0.2 m.
 const S_SHIFT = 2 * 0.2 * (1 + Math.SQRT1_2);
 const TILT = Math.asin(0.2);
+// Interlagos Circuit: 19.685 m of straights and 12.347 m of arcs along the center line, added up from its
+// definition (34 pieces). The net turning of 2 * PI, counterclockwise, makes the inner lane
+// 0.05 * 2 * PI shorter than the center line and the outer one longer by the same amount.
+const GP_CENTER = 19.68526191784487 + 12.346808194458289;
 const STRAIGHT = Math.sqrt(1.5 ** 2 - 0.3 ** 2);
 
 // Expected lane lengths, worked out by hand from the pieces of each circuit.
@@ -105,6 +109,10 @@ const EXPECTED_LENGTHS = {
     inner: 5.9 + ((1 + S_SHIFT - 0.1) + 0.9) * Math.PI / 2 + 0.3 * Math.PI,
     outer: 5.9 + ((1 + S_SHIFT + 0.1) + 1.1) * Math.PI / 2 + 0.3 * Math.PI,
   },
+  'interlagos-circuit': {
+    inner: GP_CENTER - 0.05 * 2 * Math.PI,
+    outer: GP_CENTER + 0.05 * 2 * Math.PI,
+  },
   teardrop: {
     inner: 2 * STRAIGHT + 0.25 * (Math.PI - 2 * TILT) + 0.55 * (Math.PI + 2 * TILT),
     outer: 2 * STRAIGHT + 0.35 * (Math.PI - 2 * TILT) + 0.65 * (Math.PI + 2 * TILT),
@@ -114,7 +122,7 @@ const EXPECTED_LENGTHS = {
 test('the circuits are listed in order and found by identifier', () => {
   assert.deepEqual(
     CIRCUITS.map((circuit) => circuit.id),
-    ['oval', 'speedway', 'speedway-infield', 'chicane', 'teardrop', 'club', 'infinite-loop', 'serpentine'],
+    ['oval', 'speedway', 'speedway-infield', 'chicane', 'teardrop', 'club', 'infinite-loop', 'serpentine', 'interlagos-circuit'],
   );
   assert.ok(Object.isFrozen(CIRCUITS));
   for (const circuit of CIRCUITS) assert.equal(circuitById(circuit.id), circuit);
@@ -126,7 +134,7 @@ test('every circuit has its own readable name, which the built circuit keeps', (
   const names = CIRCUITS.map((circuit) => circuit.name);
   for (const name of names) assert.ok(typeof name === 'string' && name.trim() === name && name !== '');
   assert.equal(new Set(names).size, names.length);
-  assert.deepEqual(names, ['Oval', 'Speedway', 'Speedway Infield', 'Chicane', 'Teardrop', 'Club', 'Infinite Loop', 'Labyrinth']);
+  assert.deepEqual(names, ['Oval', 'Speedway', 'Speedway Infield', 'Chicane', 'Teardrop', 'Club', 'Infinite Loop', 'Labyrinth', 'Interlagos Circuit']);
   for (const definition of CIRCUITS) {
     assert.equal(buildCircuit(definition).name, definition.name);
   }
@@ -226,6 +234,43 @@ test('Labyrinth has varied bends, 30 and 45 degree diagonals and room between se
       if (Math.min(along, center.length - along) < 0.6) continue;
       assert.ok(Math.hypot(points[i].x - points[j].x, points[i].y - points[j].y)
         > definition.trackWidth + 0.02, `overlapping sections at samples ${i}, ${j}`);
+    }
+  }
+});
+
+test('Interlagos Circuit is a counterclockwise road course with a long straight, hairpins and a tight infield', () => {
+  const definition = circuitById('interlagos-circuit');
+  const { pieces } = buildCircuit(definition).track;
+  assert.equal(pieces.length, 34);
+  const curves = pieces.filter(piece => piece.type === 'curve');
+  // Left and right turns, driven counterclockwise: the inner lane is on the left.
+  assert.ok(curves.filter(piece => piece.angle < 0).length >= 5);
+  assert.ok(curves.filter(piece => piece.angle > 0).length >= 8);
+  near(curves.reduce((sum, piece) => sum + piece.angle, 0), 2 * Math.PI);
+  assert.ok(definition.lanes.inner > 0 && definition.lanes.outer < 0);
+  // The long back straight lies along the x axis, and the finish straight does not run along an axis.
+  const longest = Math.max(...pieces.filter(piece => piece.type === 'straight').map(piece => piece.length));
+  assert.ok(longest > 4 && longest < 4.5, `longest straight ${longest}`);
+  assert.equal(pieces[4].length, longest);
+  near(pieces[4].start.heading, 0);
+  near(pieces[0].start.heading * 180 / Math.PI, -146);
+  // Hairpins (more than 140 degrees) with a center radius of 0.2 to 0.25 m, and no tighter bend.
+  const hairpins = curves.filter(piece => Math.abs(piece.angle) > 140 * Math.PI / 180 && piece.radius < 0.25);
+  assert.ok(hairpins.length >= 4, `hairpins ${hairpins.length}`);
+  assert.ok(curves.every(piece => piece.radius >= 0.2 - EPSILON));
+  // The track is drawn around the slot (the inner lane, see `singleLane`), so the footprint and the gaps are
+  // measured on that lane: the circuit fits in 5.6 x 4.6 m, and sections far apart along the lane keep a gap of
+  // at least 0.04 m between the drawn surfaces (the nominal axis alone would give 0.12 m, but it is not drawn).
+  const center = createLane(buildCircuit(definition).track, definition.lanes.inner);
+  const points = center.sample(center.length / Math.ceil(center.length / 0.02));
+  const span = axis => Math.max(...points.map(p => p[axis])) - Math.min(...points.map(p => p[axis]));
+  assert.ok(span('x') + definition.trackWidth <= 5.6 && span('y') + definition.trackWidth <= 4.6);
+  for (let i = 0; i < points.length; i += 2) {
+    for (let j = i + 1; j < points.length; j += 2) {
+      const along = points[j].s - points[i].s;
+      if (Math.min(along, center.length - along) < 1) continue;
+      assert.ok(Math.hypot(points[i].x - points[j].x, points[i].y - points[j].y)
+        > definition.trackWidth + 0.04, `sections too close at samples ${i}, ${j}`);
     }
   }
 });
@@ -390,8 +435,10 @@ test('circuit direction follows the design rule, with zero net turning for the e
     const turns = definition.pieces.filter((piece) => piece.type === 'curve');
     const mixed = turns.some((piece) => piece.angle > 0)
       && turns.some((piece) => piece.angle < 0);
-    const direction = mixed ? -1 : 1;
-    near(turns.reduce((sum, piece) => sum + piece.angle, 0), definition.topology === 'figure-eight' ? 0 : direction * 2 * Math.PI);
+    const net = turns.reduce((sum, piece) => sum + piece.angle, 0);
+    // Turns all the same way: counterclockwise. A mix runs the way it turns overall.
+    const direction = definition.topology === 'figure-eight' ? -1 : mixed ? Math.sign(net) : 1;
+    near(net, definition.topology === 'figure-eight' ? 0 : direction * 2 * Math.PI);
     assert.equal(Math.sign(definition.lanes.inner), direction, definition.id);
     assert.equal(Math.sign(definition.lanes.outer), -direction, definition.id);
   }
