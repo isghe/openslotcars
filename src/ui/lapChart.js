@@ -15,10 +15,10 @@ import { WIDTH, lapChart, lapValues } from '../core/lapChart.js';
 const READOUTS = {
   speed: ({ chosen, reference }) => compare(chosen.speed.toFixed(2), reference?.speed.toFixed(2), ' m/s'),
   throttle: ({ chosen, reference }) => compare(chosen.throttle.toFixed(0), reference?.throttle.toFixed(0), '%'),
-  gap: ({ chosen, reference, gap }) => {
-    const speeds = [chosen, reference].filter(Boolean).map(({ speed }) => speed.toFixed(2)).join(' / ');
+  gap: (values) => {
+    const { gap } = values;
     const behind = gap === null ? '' : `gap ${gap > 0 ? '+' : ''}${gap.toFixed(3)} s, `;
-    return `${behind}${speeds} m/s`;
+    return `${behind}${READOUTS.speed(values)}`;
   },
 };
 

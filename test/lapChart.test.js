@@ -211,14 +211,14 @@ test('a pointer on one box marks the same distance in all of them', () => {
   throttle.box.listeners.pointermove({ clientX: 250, pointerType: 'mouse' });
   assert.equal(speed.readout.textContent, '3.00 m: chosen 0.80, fastest 1.00 m/s');
   assert.equal(throttle.readout.textContent, '3.00 m: chosen 50, fastest 50%');
-  assert.equal(gap.readout.textContent, '3.00 m: gap +0.750 s, 0.80 / 1.00 m/s');
+  assert.equal(gap.readout.textContent, '3.00 m: gap +0.750 s, chosen 0.80, fastest 1.00 m/s');
   for (const { cursor } of Object.values(page.boxes)) {
     assert.deepEqual([cursor.attributes.visibility, cursor.attributes.x1], ['visible', '750.0']);
   }
   // Another lap under the same pointer; the fastest one has nothing to compare.
   chart.show({ chosen: fastest, reference: fastest, laneLength: 4 });
   assert.equal(speed.readout.textContent, '3.00 m: chosen 1.00 m/s');
-  assert.equal(gap.readout.textContent, '3.00 m: 1.00 m/s');
+  assert.equal(gap.readout.textContent, '3.00 m: chosen 1.00 m/s');
   // A lifted finger leaves the values, a mouse that goes away removes them.
   speed.box.listeners.pointerleave({ pointerType: 'touch' });
   assert.notEqual(speed.readout.textContent, '');

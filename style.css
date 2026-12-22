@@ -491,6 +491,12 @@ kbd {
     margin-left: 0;
   }
 
+  /* The longest one takes two lines, both kept when empty. */
+  #gap-readout {
+    height: 3em;
+    white-space: normal;
+  }
+
   .lap-table,
   .lap-table caption,
   .lap-table thead,
